@@ -1,0 +1,22 @@
+# Gorilla // Mic Check
+
+A self-contained browser demo that animates the supplied Gorilla Tag-inspired face frames in response to local audio or video playback.
+
+## Run it
+
+Open `index.html` in a modern browser, or serve this directory locally (recommended for consistent media permissions):
+
+```sh
+python3 -m http.server 8000
+```
+
+Then visit <http://localhost:8000>.
+
+## Features
+
+- Upload an audio or video file and play it locally in the page.
+- Web Audio API analyser maps audio amplitude to the supplied mouth-expression frames in real time.
+- Sensitivity control and live input-level meter.
+- No backend, upload, or tracking.
+
+This is amplitude-based lip sync: it reacts to loudness, not speech phonemes, so it does not form specific syllables. Face art is in `assets/talking/`; the remaining supplied PNGs are preserved under `assets/supplied/`.
