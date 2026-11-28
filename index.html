@@ -28,15 +28,15 @@
 (()=>{
  const file=document.querySelector('#file'),audio=document.querySelector('#audio'),video=document.querySelector('#video'),play=document.querySelector('#play'),stop=document.querySelector('#stop'),canvas=document.querySelector('#faceCanvas'),draw=canvas.getContext('2d'),bar=document.querySelector('#bar'),level=document.querySelector('#level'),state=document.querySelector('#state'),filename=document.querySelector('#filename'),sensitivity=document.querySelector('#sensitivity'),sensval=document.querySelector('#sensval'),faceSet=document.querySelector('#faceSet');
  draw.imageSmoothingEnabled=false;
- const imageCache=new Map();
- function image(path){if(!imageCache.has(path)){const im=new Image();im.src=path;imageCache.set(path,im)}return imageCache.get(path)}
+ let currentAmount=0;const imageCache=new Map();
+ function image(path){if(!imageCache.has(path)){const im=new Image();im.onload=()=>paint(currentAmount);im.src=path;imageCache.set(path,im)}return imageCache.get(path)}
  const fullFrames=Array.from({length:11},(_,i)=>image(`assets/talking/${i}.png`));
  const closedFrame=image('assets/talking/1.0.png');
  const boltFace=image('assets/supplied/BoltTalking/face.png');
  const boltSilent=image('assets/supplied/BoltTalking/silent.png');
  const boltMouths=Array.from({length:10},(_,i)=>image(`assets/supplied/BoltTalking/mouth${i}.png`));
  let url=null,media=null,ctx=null,analyser=null,source=null,raf=0,smooth=0;
- function paint(openness){const amount=Math.max(0,Math.min(1,openness));draw.clearRect(0,0,canvas.width,canvas.height);
+ function paint(openness){const amount=Math.max(0,Math.min(1,openness));currentAmount=amount;draw.clearRect(0,0,canvas.width,canvas.height);
   if(faceSet.value==='bolt'){
    if(boltFace.complete&&boltFace.naturalWidth)draw.drawImage(boltFace,0,0,canvas.width,canvas.height);
    const frame=amount<.06?boltSilent:boltMouths[Math.max(1,Math.min(9,Math.ceil(amount*9)))];
