@@ -38,8 +38,8 @@ header{text-align:center;margin:8px 0 5px}h1{font-family:'Press Start 2P',monosp
  draw.imageSmoothingEnabled=false;
  let currentAmount=0;const imageCache=new Map();
  function image(path){if(!imageCache.has(path)){const im=new Image();im.onload=()=>paint(currentAmount);im.src=path;imageCache.set(path,im)}return imageCache.get(path)}
- // Use only the regular numbered talking frames (open eyes). The .0.png set contains squint/closed-eye expressions.
- const openFrames=Array.from({length:10},(_,i)=>image(`assets/talking/${i+1}.png`));
+ // These inspected source frames have open eyes and visible mouth openings; 1, 2, 7, 9, 10 are closed/near-closed poses.
+ const openFrames=[0,3,4,5,6].map(i=>image(`assets/talking/${i}.png`));
  const idleFrame=image('assets/supplied/GorillaTagFaces/DefaultGorillaFace.png');
  const boltFace=image('assets/supplied/BoltTalking/face.png');
  const boltSilent=image('assets/supplied/BoltTalking/silent.png');
@@ -51,8 +51,8 @@ header{text-align:center;margin:8px 0 5px}h1{font-family:'Press Start 2P',monosp
    const frame=amount<.06?boltSilent:boltMouths[Math.max(1,Math.min(9,Math.ceil(amount*9)))];
    if(frame&&frame.complete&&frame.naturalWidth)draw.drawImage(frame,0,0,canvas.width,canvas.height);
   }else{
-   // Baseline stays open-eyed; speaking intensity maps only to non-.0 open-eye assets.
-   const frame=amount<.04?idleFrame:openFrames[Math.max(0,Math.min(9,Math.floor(amount*10)))];
+   // Keep the open-eyed default at rest; every speaking level maps to an open-mouth frame only.
+   const frame=amount<.035?idleFrame:openFrames[Math.max(0,Math.min(openFrames.length-1,Math.floor(amount*openFrames.length)))];
    if(frame&&frame.complete&&frame.naturalWidth)draw.drawImage(frame,0,0,canvas.width,canvas.height);
   }
  }
