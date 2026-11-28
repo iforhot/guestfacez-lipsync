@@ -1,4 +1,4 @@
-# Gorilla // Mic Check
+# guest.lol — Gorilla Tag Lipsync
 
 A self-contained browser demo that animates the supplied Gorilla Tag-inspired face frames in response to local audio or video playback.
 
