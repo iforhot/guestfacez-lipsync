@@ -14,7 +14,7 @@ Then visit <http://localhost:8000>. Three.js and its GLTF/OrbitControls loaders 
 
 ## Features
 
-- Drag to rotate the supplied Gorilla IK rig; reset the preview camera.
+- Drag to rotate the supplied Gorilla IK rig; reset the preview camera. Headphone and bow-tie cosmetics are hidden, while the gorilla mesh and original materials remain intact.
 - Play local audio or video; audio-level analysis selects among the supplied cropped mouth poses.
 - Export the rendered model preview with source audio as one `.webm` video file. The downloaded file does not include the GLB, images, source media, or site files.
 - No server upload, backend, or tracking.

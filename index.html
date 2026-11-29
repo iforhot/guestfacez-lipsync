@@ -55,8 +55,8 @@ const decalMaterial=(map)=>new THREE.MeshBasicMaterial({map,transparent:true,alp
 const gltfLoader=new GLTFLoader();
 gltfLoader.load('assets/model/Gorilla_IK_Rig.glb',gltf=>{
  avatar=gltf.scene;avatar.name='guestLolPreviewRig';scene.add(avatar);
- // The rig file includes an oversized low-res bow-tie helper and an IK marker; keep the high-res accessory and gorilla visible.
- for(const helperName of ['BowTie','gt_rig_ico.001']){const helper=avatar.getObjectByName(helperName);if(helper)helper.visible=false}
+	// Hide rig cosmetics and the IK marker without changing the gorilla mesh or its materials.
+	for(const objectName of ['headphones','Headphones_Highres','BowTie','BowTie_Highres','gt_rig_ico.001']){const object=avatar.getObjectByName(objectName);if(object)object.visible=false}
  avatar.updateMatrixWorld(true);
  const model=avatar.getObjectByName('GorillaTag_Model')||avatar;
  const bounds=new THREE.Box3().setFromObject(model);const size=bounds.getSize(new THREE.Vector3());const center=bounds.getCenter(new THREE.Vector3());
