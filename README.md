@@ -1,6 +1,6 @@
 # guest.lol — Gorilla Tag Lipsync
 
-A static browser app using the supplied `Gorilla_IK_Rig.glb` as a rotatable 3D avatar preview. It places the supplied face artwork on the rig and animates a mouth-only texture crop positioned below the nose in response to local audio/video.
+A static browser app with a 2D pixel-art face preview, built from the supplied Gorilla Tag face assets. The eyes and rest of the face stay fixed while the mouth-only crop beneath the nose changes with local audio/video playback.
 
 ## Run it
 
@@ -10,13 +10,13 @@ Open the GitHub Pages URL, or serve this directory locally:
 python3 -m http.server 8000
 ```
 
-Then visit <http://localhost:8000>. Three.js and its GLTF/OrbitControls loaders are loaded from jsDelivr.
+Then visit <http://localhost:8000>.
 
 ## Features
 
-- Drag to rotate the supplied Gorilla IK rig; reset the preview camera. Headphone and bow-tie cosmetics are hidden, while the gorilla mesh and original materials remain intact.
-- Play local audio or video; audio-level analysis selects among the supplied cropped mouth poses.
-- Export the rendered model preview with source audio as one `.webm` video file. The downloaded file does not include the GLB, images, source media, or site files.
-- No server upload, backend, or tracking.
+- 2D pixel-art face preview using supplied sprites and a mouth-only animation.
+- Play local audio or video; audio-level analysis selects among cropped mouth poses.
+- Export the animated 2D face with source audio as one `.webm` video file. The download contains no project or source files.
+- No 3D model, backend, media upload, or tracking.
 
-Lip-sync is amplitude-based, so it reacts to loudness rather than detecting individual phonemes. Browser support for WebGL and MediaRecorder is required for 3D preview and video export.
+Lip-sync is amplitude-based, so it reacts to loudness rather than detecting individual phonemes. Browser support for Canvas capture and MediaRecorder is required for video export.
