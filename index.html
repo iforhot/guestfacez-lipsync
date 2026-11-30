@@ -77,7 +77,7 @@ footer{margin-top:24px;font-size:.72rem;color:var(--muted);opacity:.8;text-align
   <div class="section-title">Generated video</div>
   <button id="export" class="action" disabled>Export MP4</button>
   <p class="export-note">Downloads one MP4 of the animated 2D face with its audio—no project or source files.</p>
-  <p class="privacy">Supplied mouth frames are matched to their face set; unsupported skins stay unchanged. Eyes stay fixed. Media stays in your browser.</p>
+  <p class="privacy">Non-Bolt faces use the supplied open-eye talking frames; Bolt faces use their matching mouth set. Eyes stay fixed. Media stays in your browser.</p>
  </section>
 </main>
 <footer>guest.lol · User-supplied Gorilla Tag face textures</footer>
@@ -114,7 +114,7 @@ const skinAssets=[
  {label:'Glowy Eyes Teal',path:'GorillaTagFaces/Glowy Eyes Teal.png'},
  {label:'Glowy Eyes Blue',path:'GorillaTagFaces/Glowy Eyes Blue.png'},
  {label:'Glowy Eyes Purple',path:'GorillaTagFaces/Glowy Eyes Purple.png'}
-].map(skin=>({...skin,path:`assets/supplied/${skin.path}`}));
+].map(skin=>({...skin,mouthPack:skin.mouthPack||'gorilla',path:`assets/supplied/${skin.path}`}));
 const skins=new Map();
 for(const skin of skinAssets){
  const option=document.createElement('option');option.value=skin.path;option.textContent=skin.label;skinSelect.append(option);
@@ -127,12 +127,13 @@ const gorillaTalkFrames=[];
 for(let i=0;i<=10;i++){const image=new Image();image.src=`assets/supplied/Gorilla tag talking faces/${i}.png`;gorillaTalkFrames.push(image)}
 let mouthFrame=0,lastFaceTick=0;
 function currentSkin(){return skinByPath.get(skinSelect.value)||skinAssets[0]}
-function currentMouthFrames(){const pack=currentSkin().mouthPack;return pack==='bolt'?boltMouthImages:pack==='gorilla'?gorillaTalkFrames:null}
+function currentMouthFrames(){return currentSkin().mouthPack==='bolt'?boltMouthImages:gorillaTalkFrames}
 function updateFaceSupport(){
  const pack=currentSkin().mouthPack;
- faceSupport.textContent=pack==='bolt'?'Uses BoltTalking mouth0–9 for this Bolt face only.':pack==='gorilla'?'Uses the supplied Gorilla talking-face frames below the nose; closed-eye frames are excluded.':'No matching mouth-animation set was supplied for this skin, so it stays unchanged.';
- coverMouthRow.hidden=pack!=='bolt';if(pack!=='bolt')coverMouth.checked=false;
- cut.disabled=!pack;
+ const isBolt=pack==='bolt';
+ faceSupport.textContent=isBolt?'Uses BoltTalking mouth0–9 for this Bolt face only.':'Uses the supplied open-eye Gorilla talking frames below the nose; closed-eye variants are excluded.';
+ coverMouthRow.hidden=!isBolt;if(!isBolt)coverMouth.checked=false;
+ cut.disabled=false;
 }
 function renderFace(){
  ctx.setTransform(2,0,0,2,0,0);
