@@ -27,6 +27,7 @@ h1{font-family:'Press Start 2P',monospace;font-size:clamp(1rem,3.5vw,1.7rem);bac
 .controls-panel{flex:1;min-width:280px;max-width:470px;display:flex;flex-direction:column;gap:14px}
 .section-title{font-weight:800;font-size:.85rem;color:var(--purple-deep);margin-bottom:4px}
 .sub{font-size:.82rem;color:var(--muted);margin-top:-10px}
+.support-note{font-size:.76rem;color:var(--muted);line-height:1.4;margin-top:-9px}
 .file-btn,button.action{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:14px;font-weight:800;font-size:.95rem;cursor:pointer;border:none;font-family:inherit}
 .file-btn{background:linear-gradient(135deg,#c084fc,#7c3aed);color:white}
 input[type=file]{display:none}
@@ -57,7 +58,7 @@ footer{margin-top:24px;font-size:.72rem;color:var(--muted);opacity:.8;text-align
 <header><h1>guest.lol</h1><p class="subtitle">Gorilla Tag lipsync · 2D face preview</p></header>
 <main class="layout">
  <section class="panel preview-panel" aria-label="2D Gorilla Tag face preview">
-  <div class="stage"><canvas id="faceCanvas" width="512" height="512" aria-label="Original Gorilla Tag face texture with mouth-only animation"></canvas><span class="preview-tag">2D FACE · 15 FPS MOUTH</span></div>
+  <div class="stage"><canvas id="faceCanvas" width="512" height="512" aria-label="Original Gorilla Tag face texture with skin-matched mouth animation"></canvas><span class="preview-tag">2D FACE · 15 FPS MOUTH</span></div>
   <div class="meter"><div class="meter-top"><span>AUDIO LEVEL</span><span id="level">0%</span></div><div class="meter-track"><div class="meter-fill" id="bar"></div></div></div>
   <p id="status">Loading supplied face textures…</p>
  </section>
@@ -69,13 +70,14 @@ footer{margin-top:24px;font-size:.72rem;color:var(--muted);opacity:.8;text-align
   <audio class="media" id="audio" controls></audio>
   <div class="btn-row"><button id="play" class="action" disabled>Play &amp; sync</button><button id="stop" class="action">Stop</button></div>
   <div class="field"><label for="skin">Face texture</label><select id="skin"></select></div>
-  <label class="check-row"><input id="coverMouth" type="checkbox"> Cover the skin's printed mouth (optional)</label>
+  <p class="support-note" id="faceSupport" aria-live="polite"></p>
+  <label class="check-row" id="coverMouthRow"><input id="coverMouth" type="checkbox"> Cover the skin's printed mouth (optional)</label>
   <div class="slider-group"><label for="cut"><span>Mouth cut line</span><span id="cutval">148</span></label><input id="cut" type="range" min="80" max="200" step="1" value="148"></div>
   <div class="slider-group"><label for="sensitivity"><span>Sensitivity</span><span id="sensval">2.2×</span></label><input id="sensitivity" type="range" min="0.5" max="6" step="0.1" value="2.2"></div>
   <div class="section-title">Generated video</div>
-  <button id="export" class="action" disabled>Export generated video</button>
-  <p class="export-note">Downloads one video file (.webm) of the animated 2D face with its audio—no project or source files.</p>
-  <p class="privacy">Original supplied face skins and BoltTalking mouth overlays are used directly. Eyes stay fixed; only the mouth below the nose changes. Media stays in your browser.</p>
+  <button id="export" class="action" disabled>Export MP4</button>
+  <p class="export-note">Downloads one MP4 of the animated 2D face with its audio—no project or source files.</p>
+  <p class="privacy">Supplied mouth frames are matched to their face set; unsupported skins stay unchanged. Eyes stay fixed. Media stays in your browser.</p>
  </section>
 </main>
 <footer>guest.lol · User-supplied Gorilla Tag face textures</footer>
@@ -84,61 +86,78 @@ const canvas=document.querySelector('#faceCanvas');
 const ctx=canvas.getContext('2d',{willReadFrequently:true});
 const status=document.querySelector('#status');
 const skinSelect=document.querySelector('#skin');
+const faceSupport=document.querySelector('#faceSupport');
 const coverMouth=document.querySelector('#coverMouth');
+const coverMouthRow=document.querySelector('#coverMouthRow');
 const cut=document.querySelector('#cut');
 const cutval=document.querySelector('#cutval');
 const sensitivity=document.querySelector('#sensitivity');
 const sensval=document.querySelector('#sensval');
 const skinAssets=[
- ['Default Gorilla Face','GorillaTagFaces/DefaultGorillaFace.png'],
- ['Higher Quality Gorilla Face','GorillaTagFaces/gorillafaceHIGHERQUALITY.png'],
- ['Bolt Talking Face','BoltTalking/face.png'],
- ['Bolt','GorillaTagFaces/Bolt.png'],
- ['Emo Face','GorillaTagFaces/EmoFace.png'],
- ['Cutie','GorillaTagFaces/cutie.png'],
- ['Sunburnt Face','GorillaTagFaces/SunburntFace.png'],
- ['Sunscreen Eater','GorillaTagFaces/SunscreenEater.png'],
- ['Braces','GorillaTagFaces/Braces.png'],
- ['Face Paint','GorillaTagFaces/FacePaint.png'],
- ['Face Paint 2','GorillaTagFaces/FACEPAINT (2).png'],
- ['Shiny Yes','GorillaTagFaces/shiny_yes.png'],
- ['Glowy Eyes White','GorillaTagFaces/Glowy Eyes White.png'],
- ['Glowy Eyes Red','GorillaTagFaces/Glowy Eyes Red.png'],
- ['Glowy Eyes Orange','GorillaTagFaces/Glowy Eyes Orange.png'],
- ['Glowy Eyes Yellow','GorillaTagFaces/Glowy Eyes Yellow.png'],
- ['Glowy Eyes Green','GorillaTagFaces/Glowy Eyes Green.png'],
- ['Glowy Eyes Teal','GorillaTagFaces/Glowy Eyes Teal.png'],
- ['Glowy Eyes Blue','GorillaTagFaces/Glowy Eyes Blue.png'],
- ['Glowy Eyes Purple','GorillaTagFaces/Glowy Eyes Purple.png']
-].map(([label,path])=>({label,path:`assets/supplied/${path}`}));
+ {label:'Default Gorilla Face',path:'GorillaTagFaces/DefaultGorillaFace.png',mouthPack:'gorilla'},
+ {label:'Higher Quality Gorilla Face',path:'GorillaTagFaces/gorillafaceHIGHERQUALITY.png'},
+ {label:'Bolt Talking Face',path:'BoltTalking/face.png',mouthPack:'bolt'},
+ {label:'Bolt',path:'GorillaTagFaces/Bolt.png',mouthPack:'bolt'},
+ {label:'Emo Face',path:'GorillaTagFaces/EmoFace.png'},
+ {label:'Cutie',path:'GorillaTagFaces/cutie.png'},
+ {label:'Sunburnt Face',path:'GorillaTagFaces/SunburntFace.png'},
+ {label:'Sunscreen Eater',path:'GorillaTagFaces/SunscreenEater.png'},
+ {label:'Braces',path:'GorillaTagFaces/Braces.png'},
+ {label:'Face Paint',path:'GorillaTagFaces/FacePaint.png'},
+ {label:'Face Paint 2',path:'GorillaTagFaces/FACEPAINT (2).png'},
+ {label:'Shiny Yes',path:'GorillaTagFaces/shiny_yes.png'},
+ {label:'Glowy Eyes White',path:'GorillaTagFaces/Glowy Eyes White.png'},
+ {label:'Glowy Eyes Red',path:'GorillaTagFaces/Glowy Eyes Red.png'},
+ {label:'Glowy Eyes Orange',path:'GorillaTagFaces/Glowy Eyes Orange.png'},
+ {label:'Glowy Eyes Yellow',path:'GorillaTagFaces/Glowy Eyes Yellow.png'},
+ {label:'Glowy Eyes Green',path:'GorillaTagFaces/Glowy Eyes Green.png'},
+ {label:'Glowy Eyes Teal',path:'GorillaTagFaces/Glowy Eyes Teal.png'},
+ {label:'Glowy Eyes Blue',path:'GorillaTagFaces/Glowy Eyes Blue.png'},
+ {label:'Glowy Eyes Purple',path:'GorillaTagFaces/Glowy Eyes Purple.png'}
+].map(skin=>({...skin,path:`assets/supplied/${skin.path}`}));
 const skins=new Map();
 for(const skin of skinAssets){
  const option=document.createElement('option');option.value=skin.path;option.textContent=skin.label;skinSelect.append(option);
  const image=new Image();image.src=skin.path;skins.set(skin.path,image);
 }
-const mouthImages=[];
-for(let i=0;i<=9;i++){const image=new Image();image.src=`assets/supplied/BoltTalking/mouth${i}.png`;mouthImages.push(image)}
+const skinByPath=new Map(skinAssets.map(skin=>[skin.path,skin]));
+const boltMouthImages=[];
+for(let i=0;i<=9;i++){const image=new Image();image.src=`assets/supplied/BoltTalking/mouth${i}.png`;boltMouthImages.push(image)}
+const gorillaTalkFrames=[];
+for(let i=0;i<=10;i++){const image=new Image();image.src=`assets/supplied/Gorilla tag talking faces/${i}.png`;gorillaTalkFrames.push(image)}
 let mouthFrame=0,lastFaceTick=0;
+function currentSkin(){return skinByPath.get(skinSelect.value)||skinAssets[0]}
+function currentMouthFrames(){const pack=currentSkin().mouthPack;return pack==='bolt'?boltMouthImages:pack==='gorilla'?gorillaTalkFrames:null}
+function updateFaceSupport(){
+ const pack=currentSkin().mouthPack;
+ faceSupport.textContent=pack==='bolt'?'Uses BoltTalking mouth0–9 for this Bolt face only.':pack==='gorilla'?'Uses the supplied Gorilla talking-face frames below the nose; closed-eye frames are excluded.':'No matching mouth-animation set was supplied for this skin, so it stays unchanged.';
+ coverMouthRow.hidden=pack!=='bolt';if(pack!=='bolt')coverMouth.checked=false;
+ cut.disabled=!pack;
+}
 function renderFace(){
  ctx.setTransform(2,0,0,2,0,0);
  ctx.clearRect(0,0,256,256);
  const background=ctx.createLinearGradient(0,0,256,256);background.addColorStop(0,'#f3ecff');background.addColorStop(1,'#e8ddfb');ctx.fillStyle=background;ctx.fillRect(0,0,256,256);
  ctx.imageSmoothingEnabled=false;
- const skin=skins.get(skinSelect.value);
+ const selectedSkin=currentSkin(),skin=skins.get(selectedSkin.path);
  if(!skin||!skin.complete||!skin.naturalWidth)return;
  ctx.drawImage(skin,0,0,256,256);
  const cutY=Number(cut.value);
- if(coverMouth.checked){
+ if(selectedSkin.mouthPack==='bolt'&&coverMouth.checked){
   const pixel=ctx.getImageData(128*2,Math.max(0,cutY-2)*2,1,1).data;
   if(pixel[3]>0){ctx.fillStyle=`rgb(${pixel[0]},${pixel[1]},${pixel[2]})`;ctx.fillRect(64,cutY,128,240-cutY)}
  }
- ctx.save();ctx.beginPath();ctx.rect(0,cutY,256,256-cutY);ctx.clip();
- const mouth=mouthImages[mouthFrame];if(mouth&&mouth.complete&&mouth.naturalWidth)ctx.drawImage(mouth,0,0,256,256);
- ctx.restore();ctx.setTransform(1,0,0,1,0,0);
+ const mouthFrames=currentMouthFrames();
+ if(mouthFrames){
+  ctx.save();ctx.beginPath();ctx.rect(0,cutY,256,256-cutY);ctx.clip();
+  const mouth=mouthFrames[Math.min(mouthFrame,mouthFrames.length-1)];if(mouth&&mouth.complete&&mouth.naturalWidth)ctx.drawImage(mouth,0,0,256,256);
+  ctx.restore();
+ }
+ ctx.setTransform(1,0,0,1,0,0);
 }
-const loadPromises=[...skins.values(),...mouthImages].map(image=>image.decode());
-Promise.all(loadPromises).then(()=>{renderFace();status.textContent='Original face textures ready. Choose audio to begin.'}).catch(error=>{console.error(error);status.textContent='Could not load one of the supplied face textures.'});
-skinSelect.addEventListener('change',renderFace);
+const loadPromises=[...skins.values(),...boltMouthImages,...gorillaTalkFrames].map(image=>image.decode());
+Promise.all(loadPromises).then(()=>{updateFaceSupport();renderFace();status.textContent='Original face textures ready. Choose audio to begin.'}).catch(error=>{console.error(error);status.textContent='Could not load one of the supplied face textures.'});
+skinSelect.addEventListener('change',()=>{mouthFrame=0;updateFaceSupport();renderFace()});
 coverMouth.addEventListener('change',renderFace);
 cut.addEventListener('input',()=>{cutval.textContent=cut.value;renderFace()});
 sensitivity.addEventListener('input',()=>sensval.textContent=`${Number(sensitivity.value).toFixed(1)}×`);
@@ -151,6 +170,8 @@ const exportButton=document.querySelector('#export');
 const filename=document.querySelector('#filename');
 const bar=document.querySelector('#bar');
 const levelLabel=document.querySelector('#level');
+const mp4MimeTypes=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=vp9,opus','video/mp4'];
+function supportedMp4Mime(){return window.MediaRecorder?mp4MimeTypes.find(type=>MediaRecorder.isTypeSupported(type))||'':''}
 let selectedMedia=null,objectUrl=null,audioContext=null,activeAnalyser=null,exportDestination=null,recorder=null,recordChunks=[],cancelExport=false,isExporting=false,smoothVolume=0,exportDrawTimer=null;
 const audioGraph=new WeakMap();
 function setupAudio(media){
@@ -172,8 +193,9 @@ function readAudio(now){
  const percent=Math.round(smoothVolume*100);bar.style.width=`${percent}%`;levelLabel.textContent=`${percent}%`;
  if(now-lastFaceTick>=1000/15){
   lastFaceTick=now;
+  const frames=currentMouthFrames();if(!frames)return;
   const value=smoothVolume<.04?0:smoothVolume;
-  const nextFrame=Math.min(9,Math.floor(value*10));
+  const nextFrame=Math.min(frames.length-1,Math.floor(value*frames.length));
   if(nextFrame!==mouthFrame){mouthFrame=nextFrame;renderFace()}
  }
 }
@@ -182,7 +204,7 @@ requestAnimationFrame(animationLoop);
 function audioReady(){
  if(!selectedMedia)return;setupAudio(selectedMedia);
  if(audioContext.state==='suspended')audioContext.resume();
- play.disabled=false;exportButton.disabled=!window.MediaRecorder||!canvas.captureStream;
+ play.disabled=false;exportButton.disabled=!window.MediaRecorder||!canvas.captureStream||!supportedMp4Mime();
 }
 file.addEventListener('change',()=>{
  const selected=file.files&&file.files[0];if(!selected)return;
@@ -191,7 +213,7 @@ file.addEventListener('change',()=>{
  selectedMedia=isVideo?video:audio;audio.style.display=isVideo?'none':'block';video.style.display=isVideo?'block':'none';
  audio.removeAttribute('src');video.removeAttribute('src');selectedMedia.src=objectUrl;selectedMedia.load();
  filename.textContent=selected.name;play.textContent='Play & sync';play.disabled=false;
- exportButton.disabled=!window.MediaRecorder||!canvas.captureStream;status.textContent='Media ready. Press Play & sync or export.';
+ exportButton.disabled=!window.MediaRecorder||!canvas.captureStream||!supportedMp4Mime();status.textContent='Media ready. Press Play & sync or export MP4.';
  smoothVolume=0;mouthFrame=0;renderFace();
 });
 for(const media of [audio,video]){
@@ -210,27 +232,27 @@ stop.addEventListener('click',()=>{
  if(isExporting){cancelExport=true;if(recorder&&recorder.state==='recording')recorder.stop()}
  smoothVolume=0;mouthFrame=0;renderFace();bar.style.width='0%';levelLabel.textContent='0%';status.textContent='Stopped.';play.textContent='Play & sync';
 });
-function setExportState(on){isExporting=on;if(exportDrawTimer){clearInterval(exportDrawTimer);exportDrawTimer=null}if(on)exportDrawTimer=setInterval(renderFace,1000/30);exportButton.disabled=on||!selectedMedia;exportButton.textContent=on?'Rendering video…':'Export generated video';play.textContent=on?'Recording…':'Play & sync';stop.textContent=on?'Cancel export':'Stop'}
+function setExportState(on){isExporting=on;if(exportDrawTimer){clearInterval(exportDrawTimer);exportDrawTimer=null}if(on)exportDrawTimer=setInterval(renderFace,1000/30);exportButton.disabled=on||!selectedMedia||!supportedMp4Mime();exportButton.textContent=on?'Rendering MP4…':'Export MP4';play.textContent=on?'Recording…':'Play & sync';stop.textContent=on?'Cancel export':'Stop'}
 exportButton.addEventListener('click',async()=>{
+ const mime=supportedMp4Mime();
  if(!selectedMedia||!window.MediaRecorder||!canvas.captureStream)return;
+ if(!mime){status.textContent='MP4 recording is not supported by this browser.';return}
  setupAudio(selectedMedia);if(audioContext.state==='suspended')await audioContext.resume();
  cancelExport=false;recordChunks=[];selectedMedia.pause();selectedMedia.currentTime=0;
  const videoStream=canvas.captureStream(30);
  const audioTrack=exportDestination.stream.getAudioTracks()[0];
  const combined=new MediaStream([...videoStream.getVideoTracks(),audioTrack]);
- const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(type=>MediaRecorder.isTypeSupported(type));
- if(!mime){status.textContent='This browser cannot record WebM video.';return}
  try{
   recorder=new MediaRecorder(combined,{mimeType:mime,videoBitsPerSecond:4000000});
   recorder.ondataavailable=event=>{if(event.data&&event.data.size)recordChunks.push(event.data)};
   recorder.onstop=()=>{
    videoStream.getTracks().forEach(track=>track.stop());combined.getTracks().forEach(track=>{if(track!==audioTrack)track.stop()});setExportState(false);
    if(cancelExport){recordChunks=[];status.textContent='Export canceled.';return}
-   const blob=new Blob(recordChunks,{type:'video/webm'});if(!blob.size){status.textContent='The video export was empty; try again.';return}
-   const downloadUrl=URL.createObjectURL(blob),link=document.createElement('a');link.href=downloadUrl;link.download='guest-lol-lipsync.webm';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(downloadUrl),60000);
-   status.textContent='Generated video downloaded.';recordChunks=[];
+   const blob=new Blob(recordChunks,{type:recorder.mimeType||mime});if(!blob.size){status.textContent='The MP4 export was empty; try again.';return}
+   const downloadUrl=URL.createObjectURL(blob),link=document.createElement('a');link.href=downloadUrl;link.download='guest-lol-lipsync.mp4';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(downloadUrl),60000);
+   status.textContent='MP4 video downloaded.';recordChunks=[];
   };
-  recorder.start(250);setExportState(true);status.textContent='Recording 2D face preview and source audio…';await selectedMedia.play();
+  recorder.start(250);setExportState(true);status.textContent='Recording 2D face preview and source audio to MP4…';await selectedMedia.play();
  }catch(error){console.error(error);setExportState(false);status.textContent='Could not start video export in this browser.';if(recorder&&recorder.state==='recording')recorder.stop()}
 });
 </script>
