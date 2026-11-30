@@ -16,8 +16,8 @@ h1{font-family:'Press Start 2P',monospace;font-size:clamp(1rem,3.5vw,1.7rem);bac
 .layout{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;max-width:1020px;width:100%;align-items:flex-start}
 .panel{background:#fff;border:1px solid var(--border);border-radius:24px;padding:18px;box-shadow:0 8px 28px rgba(124,58,237,.12)}
 .preview-panel{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:320px}
-.stage{width:360px;height:390px;border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#f3ecff,#e8ddfb);position:relative;border:1px solid rgba(124,58,237,.14)}
-#previewCanvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.stage{width:360px;height:360px;border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#f3ecff,#e8ddfb);position:relative;border:1px solid rgba(124,58,237,.14)}
+#faceCanvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 .preview-tag{position:absolute;top:12px;left:13px;border-radius:99px;background:#fffdf2ef;padding:6px 11px;font-size:10px;letter-spacing:.1em;font-weight:800;color:var(--purple-deep);box-shadow:0 3px 10px #4624821a}
 .meter{width:320px;height:42px;border-radius:10px;overflow:hidden;background:#0a0a0a;padding:8px 10px}
 .meter-top{display:flex;justify-content:space-between;align-items:center;color:#e9d5ff;font-size:10px;font-weight:800;letter-spacing:.08em;margin-bottom:6px}
@@ -39,23 +39,27 @@ input[type=file]{display:none}
 #stop{background:#f3f0fa;color:var(--text);border:1px solid rgba(124,58,237,.15)}
 #export{background:linear-gradient(135deg,#60a5fa,#3b82f6);color:white}
 #export:disabled{opacity:.35;cursor:not-allowed}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label,.slider-group label{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:800;color:var(--muted)}
+select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--text);font:600 .85rem Nunito,system-ui,sans-serif}
+.check-row{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.82rem;font-weight:700}
+.check-row input{accent-color:var(--purple)}
 .slider-group{display:flex;flex-direction:column;gap:4px}
-.slider-group label{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:800;color:var(--muted)}
 .slider-group label span:last-child{color:var(--purple-deep)}
 input[type=range]{width:100%;accent-color:var(--purple)}
 .privacy{font-size:.73rem;color:var(--muted);line-height:1.45;background:#f8f5ff;padding:10px 12px;border-radius:12px}
 .export-note{font-size:.73rem;color:#597092;margin-top:-8px}
 footer{margin-top:24px;font-size:.72rem;color:var(--muted);opacity:.8;text-align:center}
-@media(max-width:700px){.preview-panel{min-width:0;width:min(100%,396px)}.stage{width:min(360px,calc(100vw - 56px));height:min(390px,calc(100vw - 28px))}.controls-panel{min-width:0;width:min(100%,470px)}}
+@media(max-width:700px){.preview-panel{min-width:0;width:min(100%,396px)}.stage{width:min(360px,calc(100vw - 56px));height:min(360px,calc(100vw - 56px))}.controls-panel{min-width:0;width:min(100%,470px)}}
 </style>
 </head>
 <body>
 <header><h1>guest.lol</h1><p class="subtitle">Gorilla Tag lipsync · 2D face preview</p></header>
 <main class="layout">
  <section class="panel preview-panel" aria-label="2D Gorilla Tag face preview">
-  <div class="stage"><canvas id="previewCanvas" width="720" height="780" aria-label="Pixel-art face preview with an animated mouth"></canvas><span class="preview-tag">2D FACE · MOUTH-ONLY ANIMATION</span></div>
+  <div class="stage"><canvas id="faceCanvas" width="512" height="512" aria-label="Original Gorilla Tag face texture with mouth-only animation"></canvas><span class="preview-tag">2D FACE · 15 FPS MOUTH</span></div>
   <div class="meter"><div class="meter-top"><span>AUDIO LEVEL</span><span id="level">0%</span></div><div class="meter-track"><div class="meter-fill" id="bar"></div></div></div>
-  <p id="status">Loading supplied face sprites…</p>
+  <p id="status">Loading supplied face textures…</p>
  </section>
  <section class="panel controls-panel" aria-label="Lip-sync and video export controls">
   <div><div class="section-title">Audio / video</div><p class="sub">Use a local voice clip or a video with audio.</p></div>
@@ -64,42 +68,80 @@ footer{margin-top:24px;font-size:.72rem;color:var(--muted);opacity:.8;text-align
   <video class="media" id="video" controls playsinline></video>
   <audio class="media" id="audio" controls></audio>
   <div class="btn-row"><button id="play" class="action" disabled>Play &amp; sync</button><button id="stop" class="action">Stop</button></div>
-  <div class="slider-group"><label for="sensitivity"><span>Sensitivity</span><span id="sensval">50%</span></label><input id="sensitivity" type="range" min="10" max="100" value="50"></div>
+  <div class="field"><label for="skin">Face texture</label><select id="skin"></select></div>
+  <label class="check-row"><input id="coverMouth" type="checkbox"> Cover the skin's printed mouth (optional)</label>
+  <div class="slider-group"><label for="cut"><span>Mouth cut line</span><span id="cutval">148</span></label><input id="cut" type="range" min="80" max="200" step="1" value="148"></div>
+  <div class="slider-group"><label for="sensitivity"><span>Sensitivity</span><span id="sensval">2.2×</span></label><input id="sensitivity" type="range" min="0.5" max="6" step="0.1" value="2.2"></div>
   <div class="section-title">Generated video</div>
   <button id="export" class="action" disabled>Export generated video</button>
-  <p class="export-note">Downloads one video file (.webm) of the 2D animated face with its audio—no project or source files.</p>
-  <p class="privacy">The supplied pixel-art face stays still while only the mouth crop beneath the nose changes. Media stays in your browser; nothing is uploaded.</p>
+  <p class="export-note">Downloads one video file (.webm) of the animated 2D face with its audio—no project or source files.</p>
+  <p class="privacy">Original supplied face skins and BoltTalking mouth overlays are used directly. Eyes stay fixed; only the mouth below the nose changes. Media stays in your browser.</p>
  </section>
 </main>
-<footer>guest.lol · User-supplied face and mouth assets</footer>
+<footer>guest.lol · User-supplied Gorilla Tag face textures</footer>
 <script>
-const canvas=document.querySelector('#previewCanvas');
-const ctx=canvas.getContext('2d');
+const canvas=document.querySelector('#faceCanvas');
+const ctx=canvas.getContext('2d',{willReadFrequently:true});
 const status=document.querySelector('#status');
-const faceImage=new Image();
-faceImage.src='assets/model-mouths/face-upper.png';
-const mouthImages={};
-const mouthNames=['closed','small','mid','wide','max'];
-for(const name of mouthNames){const image=new Image();image.src=`assets/model-mouths/${name}.png`;mouthImages[name]=image}
-let currentMouth='closed';
-const faceLayout={x:40,y:65,width:640,height:650,scale:10};
-function drawFace(){
- ctx.clearRect(0,0,canvas.width,canvas.height);
- ctx.imageSmoothingEnabled=false;
- if(faceImage.complete&&faceImage.naturalWidth){ctx.drawImage(faceImage,faceLayout.x,faceLayout.y,faceLayout.width,faceLayout.height)}
- const mouth=mouthImages[currentMouth];
- if(mouth&&mouth.complete&&mouth.naturalWidth){
-  const mouthWidth=24*faceLayout.scale,mouthHeight=16*faceLayout.scale;
-  const mouthX=faceLayout.x+(32-12)*faceLayout.scale;
-  const mouthY=faceLayout.y+(55-8)*faceLayout.scale;
-  ctx.drawImage(mouth,mouthX,mouthY,mouthWidth,mouthHeight);
- }
- requestAnimationFrame(drawFace);
+const skinSelect=document.querySelector('#skin');
+const coverMouth=document.querySelector('#coverMouth');
+const cut=document.querySelector('#cut');
+const cutval=document.querySelector('#cutval');
+const sensitivity=document.querySelector('#sensitivity');
+const sensval=document.querySelector('#sensval');
+const skinAssets=[
+ ['Default Gorilla Face','GorillaTagFaces/DefaultGorillaFace.png'],
+ ['Higher Quality Gorilla Face','GorillaTagFaces/gorillafaceHIGHERQUALITY.png'],
+ ['Bolt Talking Face','BoltTalking/face.png'],
+ ['Bolt','GorillaTagFaces/Bolt.png'],
+ ['Emo Face','GorillaTagFaces/EmoFace.png'],
+ ['Cutie','GorillaTagFaces/cutie.png'],
+ ['Sunburnt Face','GorillaTagFaces/SunburntFace.png'],
+ ['Sunscreen Eater','GorillaTagFaces/SunscreenEater.png'],
+ ['Braces','GorillaTagFaces/Braces.png'],
+ ['Face Paint','GorillaTagFaces/FacePaint.png'],
+ ['Face Paint 2','GorillaTagFaces/FACEPAINT (2).png'],
+ ['Shiny Yes','GorillaTagFaces/shiny_yes.png'],
+ ['Glowy Eyes White','GorillaTagFaces/Glowy Eyes White.png'],
+ ['Glowy Eyes Red','GorillaTagFaces/Glowy Eyes Red.png'],
+ ['Glowy Eyes Orange','GorillaTagFaces/Glowy Eyes Orange.png'],
+ ['Glowy Eyes Yellow','GorillaTagFaces/Glowy Eyes Yellow.png'],
+ ['Glowy Eyes Green','GorillaTagFaces/Glowy Eyes Green.png'],
+ ['Glowy Eyes Teal','GorillaTagFaces/Glowy Eyes Teal.png'],
+ ['Glowy Eyes Blue','GorillaTagFaces/Glowy Eyes Blue.png'],
+ ['Glowy Eyes Purple','GorillaTagFaces/Glowy Eyes Purple.png']
+].map(([label,path])=>({label,path:`assets/supplied/${path}`}));
+const skins=new Map();
+for(const skin of skinAssets){
+ const option=document.createElement('option');option.value=skin.path;option.textContent=skin.label;skinSelect.append(option);
+ const image=new Image();image.src=skin.path;skins.set(skin.path,image);
 }
-requestAnimationFrame(drawFace);
-Promise.all([faceImage.decode(),...Object.values(mouthImages).map(image=>image.decode())]).then(()=>{status.textContent='2D face ready. Choose audio to begin.'}).catch(error=>{console.error(error);status.textContent='Could not load supplied face assets.'});
-function mouthFor(value){if(value<.035)return'closed';if(value<.2)return'small';if(value<.42)return'mid';if(value<.72)return'wide';return'max'}
-function setMouth(name){currentMouth=name}
+const mouthImages=[];
+for(let i=0;i<=9;i++){const image=new Image();image.src=`assets/supplied/BoltTalking/mouth${i}.png`;mouthImages.push(image)}
+let mouthFrame=0,lastFaceTick=0;
+function renderFace(){
+ ctx.setTransform(2,0,0,2,0,0);
+ ctx.clearRect(0,0,256,256);
+ const background=ctx.createLinearGradient(0,0,256,256);background.addColorStop(0,'#f3ecff');background.addColorStop(1,'#e8ddfb');ctx.fillStyle=background;ctx.fillRect(0,0,256,256);
+ ctx.imageSmoothingEnabled=false;
+ const skin=skins.get(skinSelect.value);
+ if(!skin||!skin.complete||!skin.naturalWidth)return;
+ ctx.drawImage(skin,0,0,256,256);
+ const cutY=Number(cut.value);
+ if(coverMouth.checked){
+  const pixel=ctx.getImageData(128*2,Math.max(0,cutY-2)*2,1,1).data;
+  if(pixel[3]>0){ctx.fillStyle=`rgb(${pixel[0]},${pixel[1]},${pixel[2]})`;ctx.fillRect(64,cutY,128,240-cutY)}
+ }
+ ctx.save();ctx.beginPath();ctx.rect(0,cutY,256,256-cutY);ctx.clip();
+ const mouth=mouthImages[mouthFrame];if(mouth&&mouth.complete&&mouth.naturalWidth)ctx.drawImage(mouth,0,0,256,256);
+ ctx.restore();ctx.setTransform(1,0,0,1,0,0);
+}
+const loadPromises=[...skins.values(),...mouthImages].map(image=>image.decode());
+Promise.all(loadPromises).then(()=>{renderFace();status.textContent='Original face textures ready. Choose audio to begin.'}).catch(error=>{console.error(error);status.textContent='Could not load one of the supplied face textures.'});
+skinSelect.addEventListener('change',renderFace);
+coverMouth.addEventListener('change',renderFace);
+cut.addEventListener('input',()=>{cutval.textContent=cut.value;renderFace()});
+sensitivity.addEventListener('input',()=>sensval.textContent=`${Number(sensitivity.value).toFixed(1)}×`);
 const file=document.querySelector('#file');
 const audio=document.querySelector('#audio');
 const video=document.querySelector('#video');
@@ -109,30 +151,33 @@ const exportButton=document.querySelector('#export');
 const filename=document.querySelector('#filename');
 const bar=document.querySelector('#bar');
 const levelLabel=document.querySelector('#level');
-const sensitivity=document.querySelector('#sensitivity');
-const sensval=document.querySelector('#sensval');
-let selectedMedia=null,objectUrl=null,audioContext=null,activeAnalyser=null,exportDestination=null,recorder=null,recordChunks=[],cancelExport=false,isExporting=false,levelSmooth=0;
+let selectedMedia=null,objectUrl=null,audioContext=null,activeAnalyser=null,exportDestination=null,recorder=null,recordChunks=[],cancelExport=false,isExporting=false,smoothVolume=0,exportDrawTimer=null;
 const audioGraph=new WeakMap();
 function setupAudio(media){
  if(!audioContext){audioContext=new(window.AudioContext||window.webkitAudioContext)();exportDestination=audioContext.createMediaStreamDestination()}
  if(!audioGraph.has(media)){
   const source=audioContext.createMediaElementSource(media),analyser=audioContext.createAnalyser();
-  analyser.fftSize=1024;analyser.smoothingTimeConstant=.62;
+  analyser.fftSize=512;analyser.smoothingTimeConstant=.35;
   source.connect(analyser);analyser.connect(audioContext.destination);analyser.connect(exportDestination);
   audioGraph.set(media,{source,analyser});
  }
  activeAnalyser=audioGraph.get(media).analyser;
 }
-function updateAudio(){
- if(!activeAnalyser)return;
+function readAudio(now){
+ if(!activeAnalyser||!selectedMedia||selectedMedia.paused)return;
  const samples=new Uint8Array(activeAnalyser.fftSize);activeAnalyser.getByteTimeDomainData(samples);
- let sum=0;for(const sample of samples){const value=(sample-128)/128;sum+=value*value}
- const rms=Math.sqrt(sum/samples.length),scale=100/Math.max(10,+sensitivity.value);
- const target=Math.max(0,Math.min(1,(rms*4.7-.018)*scale));
- levelSmooth+=(target-levelSmooth)*(target>levelSmooth?.42:.24);
- const percent=Math.round(levelSmooth*100);bar.style.width=percent+'%';levelLabel.textContent=percent+'%';setMouth(mouthFor(levelSmooth));
+ let sum=0;for(const sample of samples)sum+=Math.abs((sample-128)/128);
+ const gain=Number(sensitivity.value),raw=Math.min(1,(sum/samples.length)*gain*2.5);
+ smoothVolume=raw>smoothVolume?smoothVolume*.4+raw*.6:smoothVolume*.78+raw*.22;
+ const percent=Math.round(smoothVolume*100);bar.style.width=`${percent}%`;levelLabel.textContent=`${percent}%`;
+ if(now-lastFaceTick>=1000/15){
+  lastFaceTick=now;
+  const value=smoothVolume<.04?0:smoothVolume;
+  const nextFrame=Math.min(9,Math.floor(value*10));
+  if(nextFrame!==mouthFrame){mouthFrame=nextFrame;renderFace()}
+ }
 }
-function animationLoop(){if(activeAnalyser&&selectedMedia&&!selectedMedia.paused)updateAudio();requestAnimationFrame(animationLoop)}
+function animationLoop(now){readAudio(now);requestAnimationFrame(animationLoop)}
 requestAnimationFrame(animationLoop);
 function audioReady(){
  if(!selectedMedia)return;setupAudio(selectedMedia);
@@ -147,12 +192,12 @@ file.addEventListener('change',()=>{
  audio.removeAttribute('src');video.removeAttribute('src');selectedMedia.src=objectUrl;selectedMedia.load();
  filename.textContent=selected.name;play.textContent='Play & sync';play.disabled=false;
  exportButton.disabled=!window.MediaRecorder||!canvas.captureStream;status.textContent='Media ready. Press Play & sync or export.';
- levelSmooth=0;setMouth('closed');
+ smoothVolume=0;mouthFrame=0;renderFace();
 });
 for(const media of [audio,video]){
  media.addEventListener('play',()=>{if(media!==selectedMedia)return;audioReady();play.textContent=isExporting?'Recording…':'Pause';status.textContent=isExporting?'Recording generated video…':'Lip-sync playing.'});
  media.addEventListener('pause',()=>{if(media!==selectedMedia)return;play.textContent='Play & sync';if(!isExporting)status.textContent='Paused.'});
- media.addEventListener('ended',()=>{if(media!==selectedMedia)return;levelSmooth=0;setMouth('closed');bar.style.width='0%';levelLabel.textContent='0%';play.textContent='Play & sync';status.textContent='Finished.';if(isExporting&&recorder&&recorder.state==='recording')recorder.stop()});
+ media.addEventListener('ended',()=>{if(media!==selectedMedia)return;smoothVolume=0;mouthFrame=0;renderFace();bar.style.width='0%';levelLabel.textContent='0%';play.textContent='Play & sync';status.textContent='Finished.';if(isExporting&&recorder&&recorder.state==='recording')recorder.stop()});
 }
 play.addEventListener('click',async()=>{
  if(!selectedMedia)return;
@@ -163,15 +208,15 @@ play.addEventListener('click',async()=>{
 stop.addEventListener('click',()=>{
  if(selectedMedia){selectedMedia.pause();try{selectedMedia.currentTime=0}catch{}}
  if(isExporting){cancelExport=true;if(recorder&&recorder.state==='recording')recorder.stop()}
- levelSmooth=0;setMouth('closed');bar.style.width='0%';levelLabel.textContent='0%';status.textContent='Stopped.';play.textContent='Play & sync';
+ smoothVolume=0;mouthFrame=0;renderFace();bar.style.width='0%';levelLabel.textContent='0%';status.textContent='Stopped.';play.textContent='Play & sync';
 });
-sensitivity.addEventListener('input',()=>sensval.textContent=sensitivity.value+'%');
-function setExportState(on){isExporting=on;exportButton.disabled=on||!selectedMedia;exportButton.textContent=on?'Rendering video…':'Export generated video';play.textContent=on?'Recording…':'Play & sync';stop.textContent=on?'Cancel export':'Stop'}
+function setExportState(on){isExporting=on;if(exportDrawTimer){clearInterval(exportDrawTimer);exportDrawTimer=null}if(on)exportDrawTimer=setInterval(renderFace,1000/30);exportButton.disabled=on||!selectedMedia;exportButton.textContent=on?'Rendering video…':'Export generated video';play.textContent=on?'Recording…':'Play & sync';stop.textContent=on?'Cancel export':'Stop'}
 exportButton.addEventListener('click',async()=>{
  if(!selectedMedia||!window.MediaRecorder||!canvas.captureStream)return;
  setupAudio(selectedMedia);if(audioContext.state==='suspended')await audioContext.resume();
  cancelExport=false;recordChunks=[];selectedMedia.pause();selectedMedia.currentTime=0;
- const videoStream=canvas.captureStream(30),audioTrack=exportDestination.stream.getAudioTracks()[0];
+ const videoStream=canvas.captureStream(30);
+ const audioTrack=exportDestination.stream.getAudioTracks()[0];
  const combined=new MediaStream([...videoStream.getVideoTracks(),audioTrack]);
  const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(type=>MediaRecorder.isTypeSupported(type));
  if(!mime){status.textContent='This browser cannot record WebM video.';return}
@@ -179,11 +224,9 @@ exportButton.addEventListener('click',async()=>{
   recorder=new MediaRecorder(combined,{mimeType:mime,videoBitsPerSecond:4000000});
   recorder.ondataavailable=event=>{if(event.data&&event.data.size)recordChunks.push(event.data)};
   recorder.onstop=()=>{
-   videoStream.getTracks().forEach(track=>track.stop());
-   combined.getTracks().forEach(track=>{if(track!==audioTrack)track.stop()});setExportState(false);
+   videoStream.getTracks().forEach(track=>track.stop());combined.getTracks().forEach(track=>{if(track!==audioTrack)track.stop()});setExportState(false);
    if(cancelExport){recordChunks=[];status.textContent='Export canceled.';return}
-   const blob=new Blob(recordChunks,{type:'video/webm'});
-   if(!blob.size){status.textContent='The video export was empty; try again.';return}
+   const blob=new Blob(recordChunks,{type:'video/webm'});if(!blob.size){status.textContent='The video export was empty; try again.';return}
    const downloadUrl=URL.createObjectURL(blob),link=document.createElement('a');link.href=downloadUrl;link.download='guest-lol-lipsync.webm';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(downloadUrl),60000);
    status.textContent='Generated video downloaded.';recordChunks=[];
   };
