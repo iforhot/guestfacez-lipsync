@@ -1,265 +1,1080 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f5f5f7">
-<title>guest.lol — Gorilla Tag Lipsync</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gorilla Tag Face Animator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;800&display=swap');
-:root{--purple:#7c3aed;--purple-deep:#5b21b6;--pink:#d946ef;--text:#1e1b2e;--muted:#6b5b8a;--border:rgba(124,58,237,.18)}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Nunito',system-ui,sans-serif;color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:22px 16px;background:#f5f5f7}
-header{text-align:center;margin:8px 0 5px}
-h1{font-family:'Press Start 2P',monospace;font-size:clamp(1rem,3.5vw,1.7rem);background:linear-gradient(135deg,var(--purple-deep),var(--purple),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:9px}
-.subtitle{color:var(--muted);font-size:.94rem;margin-bottom:23px}
-.layout{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;max-width:1020px;width:100%;align-items:flex-start}
-.panel{background:#fff;border:1px solid var(--border);border-radius:24px;padding:18px;box-shadow:0 8px 28px rgba(124,58,237,.12)}
-.preview-panel{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:320px}
-.stage{width:360px;height:360px;border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#f3ecff,#e8ddfb);position:relative;border:1px solid rgba(124,58,237,.14)}
-#faceCanvas{width:100%;height:100%;display:block;image-rendering:pixelated}
-.preview-tag{position:absolute;top:12px;left:13px;border-radius:99px;background:#fffdf2ef;padding:6px 11px;font-size:10px;letter-spacing:.1em;font-weight:800;color:var(--purple-deep);box-shadow:0 3px 10px #4624821a}
-.meter{width:320px;height:42px;border-radius:10px;overflow:hidden;background:#0a0a0a;padding:8px 10px}
-.meter-top{display:flex;justify-content:space-between;align-items:center;color:#e9d5ff;font-size:10px;font-weight:800;letter-spacing:.08em;margin-bottom:6px}
-.meter-track{height:8px;background:#29193b;border-radius:9px;overflow:hidden}
-.meter-fill{width:0;height:100%;background:linear-gradient(90deg,#7c3aed,#d946ef);border-radius:9px;transition:width .07s}
-#status{font-size:.85rem;color:var(--muted);min-height:1.2em;text-align:center;max-width:340px}
-.controls-panel{flex:1;min-width:280px;max-width:470px;display:flex;flex-direction:column;gap:14px}
-.section-title{font-weight:800;font-size:.85rem;color:var(--purple-deep);margin-bottom:4px}
-.sub{font-size:.82rem;color:var(--muted);margin-top:-10px}
-.support-note{font-size:.76rem;color:var(--muted);line-height:1.4;margin-top:-9px}
-.file-btn,button.action{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:14px;font-weight:800;font-size:.95rem;cursor:pointer;border:none;font-family:inherit}
-.file-btn{background:linear-gradient(135deg,#c084fc,#7c3aed);color:white}
-input[type=file]{display:none}
-.filemeta{font-size:.77rem;color:var(--muted);overflow-wrap:anywhere;min-height:1.1em}
-.media{width:100%;max-height:145px;border-radius:10px;background:#0a0a0a;display:none}
-.btn-row{display:flex;gap:10px}
-.btn-row button{flex:1}
-#play{background:linear-gradient(135deg,#f0abfc,#c084fc);color:var(--text)}
-#play:disabled{opacity:.35;cursor:not-allowed}
-#stop{background:#f3f0fa;color:var(--text);border:1px solid rgba(124,58,237,.15)}
-#export{background:linear-gradient(135deg,#60a5fa,#3b82f6);color:white}
-#export:disabled{opacity:.35;cursor:not-allowed}
-.field{display:flex;flex-direction:column;gap:5px}
-.field label,.slider-group label{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;font-weight:800;color:var(--muted)}
-select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--text);font:600 .85rem Nunito,system-ui,sans-serif}
-.check-row{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.82rem;font-weight:700}
-.check-row input{accent-color:var(--purple)}
-.slider-group{display:flex;flex-direction:column;gap:4px}
-.slider-group label span:last-child{color:var(--purple-deep)}
-input[type=range]{width:100%;accent-color:var(--purple)}
-.privacy{font-size:.73rem;color:var(--muted);line-height:1.45;background:#f8f5ff;padding:10px 12px;border-radius:12px}
-.export-note{font-size:.73rem;color:#597092;margin-top:-8px}
-footer{margin-top:24px;font-size:.72rem;color:var(--muted);opacity:.8;text-align:center}
-@media(max-width:700px){.preview-panel{min-width:0;width:min(100%,396px)}.stage{width:min(360px,calc(100vw - 56px));height:min(360px,calc(100vw - 56px))}.controls-panel{min-width:0;width:min(100%,470px)}}
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --danger: #f85149;
+    --warn: #d29922;
+    --radius: 8px;
+    --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  header h1 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  header h1 span { color: var(--accent); }
+  .badge {
+    font-size: 0.7rem;
+    background: #238636;
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-weight: 600;
+  }
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 320px 1fr 280px;
+    gap: 0;
+    min-height: 0;
+  }
+  @media (max-width: 1100px) {
+    main { grid-template-columns: 1fr; }
+    .sidebar, .sidebar-right { max-height: 400px; overflow-y: auto; }
+  }
+  .sidebar, .sidebar-right {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .sidebar-right { border-right: none; border-left: 1px solid var(--border); }
+  .panel {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+  }
+  .panel h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .panel h3::before {
+    content: '';
+    width: 4px;
+    height: 14px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+  label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  select, input[type="file"], input[type="number"], input[type="range"], button, .btn {
+    width: 100%;
+    font-family: inherit;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    padding: 8px 10px;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  select:focus, input:focus { border-color: var(--accent); }
+  input[type="range"] {
+    padding: 0;
+    height: 6px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  input[type="number"] { width: 70px; display: inline-block; }
+  button, .btn {
+    cursor: pointer;
+    background: #21262d;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  button:hover, .btn:hover { background: #30363d; border-color: var(--accent); }
+  button.primary { background: #238636; border-color: #238636; color: #fff; }
+  button.primary:hover { background: #2ea043; }
+  button.danger { background: #da3633; border-color: #da3633; color: #fff; }
+  button.danger:hover { background: #f85149; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-row { display: flex; gap: 8px; }
+  .btn-row button { flex: 1; }
+  .checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    padding: 4px 0;
+    cursor: pointer;
+  }
+  .checkbox-item input { width: auto; accent-color: var(--accent); }
+  .canvas-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #010409;
+    position: relative;
+    min-height: 400px;
+  }
+  #faceCanvas {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    background: #111;
+    max-width: 100%;
+    max-height: 70vh;
+    box-shadow: 0 0 40px rgba(0,0,0,0.6);
+  }
+  .canvas-toolbar {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+  }
+  .status {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 8px;
+  }
+  .status.active { color: var(--accent2); }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .slider-row label { margin: 0; min-width: 90px; }
+  .slider-row input[type="range"] { flex: 1; }
+  .slider-row .val {
+    min-width: 36px;
+    text-align: right;
+    font-size: 0.8rem;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .offset-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 6px;
+  }
+  .offset-row label { margin: 0; font-size: 0.75rem; }
+  .offset-row input { width: 60px; padding: 4px 6px; }
+  .vol-meter {
+    height: 8px;
+    background: #21262d;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .vol-meter-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent2), var(--warn), var(--danger));
+    transition: width 0.05s;
+  }
+  .mode-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .mode-tabs button {
+    flex: 1 1 auto;
+    padding: 6px 8px;
+    font-size: 0.75rem;
+    border-radius: 6px;
+  }
+  .mode-tabs button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+    font-weight: 600;
+  }
+  .drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--accent);
+    background: rgba(88,166,255,0.08);
+  }
+  .drop-zone p { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+  .drop-zone strong { color: var(--text); }
+  .loaded-count {
+    font-size: 0.75rem;
+    color: var(--accent2);
+    margin-top: 6px;
+  }
+  .hidden { display: none !important; }
+  footer {
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    padding: 8px 20px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .bg-swatches {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .bg-swatch {
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    border: 2px solid var(--border);
+    cursor: pointer;
+    position: relative;
+  }
+  .bg-swatch.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .bg-swatch[data-bg="transparent"] {
+    background: repeating-conic-gradient(#333 0% 25%, #222 0% 50%) 50% / 12px 12px;
+  }
 </style>
 </head>
 <body>
-<header><h1>guest.lol</h1><p class="subtitle">Gorilla Tag lipsync · 2D face preview</p></header>
-<main class="layout">
- <section class="panel preview-panel" aria-label="2D Gorilla Tag face preview">
-  <div class="stage"><canvas id="faceCanvas" width="512" height="512" aria-label="Original Gorilla Tag face texture with skin-matched mouth animation"></canvas><span class="preview-tag">2D FACE · 15 FPS MOUTH</span></div>
-  <div class="meter"><div class="meter-top"><span>AUDIO LEVEL</span><span id="level">0%</span></div><div class="meter-track"><div class="meter-fill" id="bar"></div></div></div>
-  <p id="status">Loading supplied face textures…</p>
- </section>
- <section class="panel controls-panel" aria-label="Lip-sync and video export controls">
-  <div><div class="section-title">Audio / video</div><p class="sub">Use a local voice clip or a video with audio.</p></div>
-  <label class="file-btn">Choose audio / video<input id="file" type="file" accept="audio/*,video/*"></label>
-  <div class="filemeta" id="filename">No file selected</div>
-  <video class="media" id="video" controls playsinline></video>
-  <audio class="media" id="audio" controls></audio>
-  <div class="btn-row"><button id="play" class="action" disabled>Play &amp; sync</button><button id="stop" class="action">Stop</button></div>
-  <div class="field"><label for="skin">Face texture</label><select id="skin"></select></div>
-  <p class="support-note" id="faceSupport" aria-live="polite"></p>
-  <label class="check-row" id="coverMouthRow"><input id="coverMouth" type="checkbox"> Cover the skin's printed mouth (optional)</label>
-  <div class="slider-group"><label for="cut"><span>Mouth cut line</span><span id="cutval">148</span></label><input id="cut" type="range" min="80" max="200" step="1" value="148"></div>
-  <div class="slider-group"><label for="sensitivity"><span>Sensitivity</span><span id="sensval">2.2×</span></label><input id="sensitivity" type="range" min="0.5" max="6" step="0.1" value="2.2"></div>
-  <div class="section-title">Generated video</div>
-  <button id="export" class="action" disabled>Export MP4</button>
-  <p class="export-note">Downloads one MP4 of the animated 2D face with its audio—no project or source files.</p>
-  <p class="privacy">Non-Bolt faces use the supplied open-eye talking frames; Bolt faces use their matching mouth set. Eyes stay fixed. Media stays in your browser.</p>
- </section>
+<header>
+  <h1>🦍 <span>Gorilla Tag</span> Face Animator</h1>
+  <span class="badge">v1.0 · Pixel Perfect</span>
+  <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+    <label for="resSelect" style="margin:0;font-size:0.8rem;">Export Res</label>
+    <select id="resSelect" style="width:auto;padding:6px 10px;">
+      <option value="256">256×256</option>
+      <option value="512" selected>512×512</option>
+      <option value="1024">1024×1024</option>
+    </select>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <!-- Asset Loader -->
+    <div class="panel">
+      <h3>Assets</h3>
+      <div class="drop-zone" id="dropZone">
+        <strong>Drop ZIP or PNGs here</strong>
+        <p>or click to browse</p>
+        <input type="file" id="fileInput" accept=".zip,image/png" multiple style="display:none">
+      </div>
+      <div class="loaded-count" id="loadedCount">No assets loaded</div>
+    </div>
+
+    <!-- Animation Mode -->
+    <div class="panel">
+      <h3>Animation Mode</h3>
+      <div class="mode-tabs" id="modeTabs">
+        <button data-mode="bolt" class="active">BoltTalking</button>
+        <button data-mode="seq0">Talking 0–10</button>
+        <button data-mode="seq1">Talking 1.0–10.0</button>
+        <button data-mode="static">Static Face</button>
+      </div>
+    </div>
+
+    <!-- Base Face -->
+    <div class="panel">
+      <h3>Base Face</h3>
+      <select id="baseFaceSelect">
+        <option value="">— select base —</option>
+      </select>
+    </div>
+
+    <!-- Glow Overlay -->
+    <div class="panel">
+      <h3>Glowing Eyes Overlay</h3>
+      <select id="glowSelect">
+        <option value="">None</option>
+      </select>
+    </div>
+
+    <!-- Addables -->
+    <div class="panel">
+      <h3>Addables / Icons</h3>
+      <div class="checkbox-group" id="addablesList"></div>
+      <div class="offset-row" style="margin-top:10px;">
+        <label>Addable X</label>
+        <input type="number" id="addableX" value="0" step="1">
+        <label>Y</label>
+        <input type="number" id="addableY" value="0" step="1">
+      </div>
+    </div>
+
+    <!-- Background -->
+    <div class="panel">
+      <h3>Background</h3>
+      <div class="bg-swatches" id="bgSwatches">
+        <div class="bg-swatch active" data-bg="transparent" title="Transparent"></div>
+        <div class="bg-swatch" data-bg="#00FF00" style="background:#00FF00" title="Green Screen"></div>
+        <div class="bg-swatch" data-bg="#0000FF" style="background:#0000FF" title="Blue Screen"></div>
+        <div class="bg-swatch" data-bg="#000000" style="background:#000" title="Black"></div>
+        <div class="bg-swatch" data-bg="#FFFFFF" style="background:#fff" title="White"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CENTER: CANVAS -->
+  <section class="canvas-wrap">
+    <canvas id="faceCanvas" width="512" height="512"></canvas>
+    <div class="canvas-toolbar">
+      <button id="btnDownload" class="primary">⬇ PNG Frame</button>
+      <button id="btnRecord">⏺ Record Video</button>
+      <button id="btnBlink">👁 Blink Now</button>
+    </div>
+    <div class="status" id="statusText">Load a ZIP to begin</div>
+  </section>
+
+  <!-- RIGHT SIDEBAR -->
+  <aside class="sidebar-right">
+    <!-- Audio Source -->
+    <div class="panel">
+      <h3>Audio Source</h3>
+      <div class="btn-row" style="margin-bottom:10px;">
+        <button id="btnMic">🎤 Mic</button>
+        <button id="btnStopAudio" class="danger" disabled>Stop</button>
+      </div>
+      <label>Or upload audio file</label>
+      <input type="file" id="audioFile" accept="audio/*">
+      <audio id="audioEl" controls style="width:100%;margin-top:8px;display:none;"></audio>
+    </div>
+
+    <!-- Lip Sync -->
+    <div class="panel">
+      <h3>Lip-Sync Controls</h3>
+      <div class="slider-row">
+        <label>Sensitivity</label>
+        <input type="range" id="sensitivity" min="0.1" max="10" step="0.1" value="2.5">
+        <span class="val" id="sensVal">2.5</span>
+      </div>
+      <div class="slider-row">
+        <label>Noise Gate</label>
+        <input type="range" id="noiseGate" min="0" max="0.3" step="0.005" value="0.02">
+        <span class="val" id="gateVal">0.02</span>
+      </div>
+      <div class="slider-row">
+        <label>Manual Mouth</label>
+        <input type="range" id="manualMouth" min="-1" max="10" step="1" value="-1">
+        <span class="val" id="mouthVal">Auto</span>
+      </div>
+      <div class="vol-meter"><div class="vol-meter-fill" id="volMeter"></div></div>
+      <div style="font-size:0.7rem;color:var(--muted);margin-top:4px;text-align:center;">Volume (RMS)</div>
+    </div>
+
+    <!-- Eye Blink -->
+    <div class="panel">
+      <h3>Eye Blinking</h3>
+      <div class="slider-row">
+        <label>Blink Interval</label>
+        <input type="range" id="blinkInterval" min="0.5" max="8" step="0.1" value="3">
+        <span class="val" id="blinkVal">3.0s</span>
+      </div>
+      <label style="margin-top:8px;">
+        <input type="checkbox" id="autoBlink" checked style="width:auto;margin-right:6px;">
+        Auto-blink enabled
+      </label>
+    </div>
+
+    <!-- Mouth Offset (Bolt mode) -->
+    <div class="panel" id="mouthOffsetPanel">
+      <h3>Mouth Layer Offset</h3>
+      <div class="offset-row">
+        <label>X</label>
+        <input type="number" id="mouthX" value="0" step="1">
+        <label>Y</label>
+        <input type="number" id="mouthY" value="0" step="1">
+      </div>
+    </div>
+
+    <!-- Live Info -->
+    <div class="panel">
+      <h3>Live State</h3>
+      <div style="font-size:0.8rem;line-height:1.6;color:var(--muted);">
+        Mode: <span id="infoMode" style="color:var(--text)">BoltTalking</span><br>
+        Mouth Frame: <span id="infoMouth" style="color:var(--accent)">silent</span><br>
+        Eye Frame: <span id="infoEye" style="color:var(--accent)">eye0</span><br>
+        Volume: <span id="infoVol" style="color:var(--accent)">0.000</span>
+      </div>
+    </div>
+  </aside>
 </main>
-<footer>guest.lol · User-supplied Gorilla Tag face textures</footer>
+
+<footer>
+  Gorilla Tag Face Animator · Nearest-neighbor pixel rendering · Web Audio lip-sync · Auto-loads assets/supplied on GitHub Pages
+</footer>
+
 <script>
-const canvas=document.querySelector('#faceCanvas');
-const ctx=canvas.getContext('2d',{willReadFrequently:true});
-const status=document.querySelector('#status');
-const skinSelect=document.querySelector('#skin');
-const faceSupport=document.querySelector('#faceSupport');
-const coverMouth=document.querySelector('#coverMouth');
-const coverMouthRow=document.querySelector('#coverMouthRow');
-const cut=document.querySelector('#cut');
-const cutval=document.querySelector('#cutval');
-const sensitivity=document.querySelector('#sensitivity');
-const sensval=document.querySelector('#sensval');
-const skinAssets=[
- {label:'Default Gorilla Face',path:'GorillaTagFaces/DefaultGorillaFace.png',mouthPack:'gorilla'},
- {label:'Higher Quality Gorilla Face',path:'GorillaTagFaces/gorillafaceHIGHERQUALITY.png'},
- {label:'Bolt Talking Face',path:'BoltTalking/face.png',mouthPack:'bolt'},
- {label:'Bolt',path:'GorillaTagFaces/Bolt.png',mouthPack:'bolt'},
- {label:'Emo Face',path:'GorillaTagFaces/EmoFace.png'},
- {label:'Cutie',path:'GorillaTagFaces/cutie.png'},
- {label:'Sunburnt Face',path:'GorillaTagFaces/SunburntFace.png'},
- {label:'Sunscreen Eater',path:'GorillaTagFaces/SunscreenEater.png'},
- {label:'Braces',path:'GorillaTagFaces/Braces.png'},
- {label:'Face Paint',path:'GorillaTagFaces/FacePaint.png'},
- {label:'Face Paint 2',path:'GorillaTagFaces/FACEPAINT (2).png'},
- {label:'Shiny Yes',path:'GorillaTagFaces/shiny_yes.png'},
- {label:'Glowy Eyes White',path:'GorillaTagFaces/Glowy Eyes White.png'},
- {label:'Glowy Eyes Red',path:'GorillaTagFaces/Glowy Eyes Red.png'},
- {label:'Glowy Eyes Orange',path:'GorillaTagFaces/Glowy Eyes Orange.png'},
- {label:'Glowy Eyes Yellow',path:'GorillaTagFaces/Glowy Eyes Yellow.png'},
- {label:'Glowy Eyes Green',path:'GorillaTagFaces/Glowy Eyes Green.png'},
- {label:'Glowy Eyes Teal',path:'GorillaTagFaces/Glowy Eyes Teal.png'},
- {label:'Glowy Eyes Blue',path:'GorillaTagFaces/Glowy Eyes Blue.png'},
- {label:'Glowy Eyes Purple',path:'GorillaTagFaces/Glowy Eyes Purple.png'}
-].map(skin=>({...skin,mouthPack:skin.mouthPack||'gorilla',path:`assets/supplied/${skin.path}`}));
-const skins=new Map();
-for(const skin of skinAssets){
- const option=document.createElement('option');option.value=skin.path;option.textContent=skin.label;skinSelect.append(option);
- const image=new Image();image.src=skin.path;skins.set(skin.path,image);
-}
-const skinByPath=new Map(skinAssets.map(skin=>[skin.path,skin]));
-const boltMouthImages=[];
-for(let i=0;i<=9;i++){const image=new Image();image.src=`assets/supplied/BoltTalking/mouth${i}.png`;boltMouthImages.push(image)}
-const gorillaTalkFrames=[];
-for(let i=0;i<=10;i++){const image=new Image();image.src=`assets/supplied/Gorilla tag talking faces/${i}.png`;gorillaTalkFrames.push(image)}
-let mouthFrame=0,lastFaceTick=0;
-function currentSkin(){return skinByPath.get(skinSelect.value)||skinAssets[0]}
-function currentMouthFrames(){return currentSkin().mouthPack==='bolt'?boltMouthImages:gorillaTalkFrames}
-function updateFaceSupport(){
- const pack=currentSkin().mouthPack;
- const isBolt=pack==='bolt';
- faceSupport.textContent=isBolt?'Uses BoltTalking mouth0–9 for this Bolt face only.':'Uses the supplied open-eye Gorilla talking frames below the nose; closed-eye variants are excluded.';
- coverMouthRow.hidden=!isBolt;if(!isBolt)coverMouth.checked=false;
- cut.disabled=false;
-}
-function renderFace(){
- ctx.setTransform(2,0,0,2,0,0);
- ctx.clearRect(0,0,256,256);
- const background=ctx.createLinearGradient(0,0,256,256);background.addColorStop(0,'#f3ecff');background.addColorStop(1,'#e8ddfb');ctx.fillStyle=background;ctx.fillRect(0,0,256,256);
- ctx.imageSmoothingEnabled=false;
- const selectedSkin=currentSkin(),skin=skins.get(selectedSkin.path);
- if(!skin||!skin.complete||!skin.naturalWidth)return;
- ctx.drawImage(skin,0,0,256,256);
- const cutY=Number(cut.value);
- if(selectedSkin.mouthPack==='bolt'&&coverMouth.checked){
-  const pixel=ctx.getImageData(128*2,Math.max(0,cutY-2)*2,1,1).data;
-  if(pixel[3]>0){ctx.fillStyle=`rgb(${pixel[0]},${pixel[1]},${pixel[2]})`;ctx.fillRect(64,cutY,128,240-cutY)}
- }
- const mouthFrames=currentMouthFrames();
- if(mouthFrames){
-  ctx.save();ctx.beginPath();ctx.rect(0,cutY,256,256-cutY);ctx.clip();
-  const mouth=mouthFrames[Math.min(mouthFrame,mouthFrames.length-1)];
-  if(mouth&&mouth.complete&&mouth.naturalWidth){
-   if(selectedSkin.mouthPack==='bolt')ctx.drawImage(mouth,0,0,256,256);
-   else ctx.drawImage(mouth,20,51,22,12,20*4,51*4,22*4,12*4);
-  }
-  ctx.restore();
- }
- ctx.setTransform(1,0,0,1,0,0);
-}
-const loadPromises=[...skins.values(),...boltMouthImages,...gorillaTalkFrames].map(image=>image.decode());
-Promise.all(loadPromises).then(()=>{updateFaceSupport();renderFace();status.textContent='Original face textures ready. Choose audio to begin.'}).catch(error=>{console.error(error);status.textContent='Could not load one of the supplied face textures.'});
-skinSelect.addEventListener('change',()=>{mouthFrame=0;updateFaceSupport();renderFace()});
-coverMouth.addEventListener('change',renderFace);
-cut.addEventListener('input',()=>{cutval.textContent=cut.value;renderFace()});
-sensitivity.addEventListener('input',()=>sensval.textContent=`${Number(sensitivity.value).toFixed(1)}×`);
-const file=document.querySelector('#file');
-const audio=document.querySelector('#audio');
-const video=document.querySelector('#video');
-const play=document.querySelector('#play');
-const stop=document.querySelector('#stop');
-const exportButton=document.querySelector('#export');
-const filename=document.querySelector('#filename');
-const bar=document.querySelector('#bar');
-const levelLabel=document.querySelector('#level');
-const mp4MimeTypes=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=vp9,opus','video/mp4'];
-function supportedMp4Mime(){return window.MediaRecorder?mp4MimeTypes.find(type=>MediaRecorder.isTypeSupported(type))||'':''}
-let selectedMedia=null,objectUrl=null,audioContext=null,activeAnalyser=null,exportDestination=null,recorder=null,recordChunks=[],cancelExport=false,isExporting=false,smoothVolume=0,exportDrawTimer=null;
-const audioGraph=new WeakMap();
-function setupAudio(media){
- if(!audioContext){audioContext=new(window.AudioContext||window.webkitAudioContext)();exportDestination=audioContext.createMediaStreamDestination()}
- if(!audioGraph.has(media)){
-  const source=audioContext.createMediaElementSource(media),analyser=audioContext.createAnalyser();
-  analyser.fftSize=512;analyser.smoothingTimeConstant=.35;
-  source.connect(analyser);analyser.connect(audioContext.destination);analyser.connect(exportDestination);
-  audioGraph.set(media,{source,analyser});
- }
- activeAnalyser=audioGraph.get(media).analyser;
-}
-function readAudio(now){
- if(!activeAnalyser||!selectedMedia||selectedMedia.paused)return;
- const samples=new Uint8Array(activeAnalyser.fftSize);activeAnalyser.getByteTimeDomainData(samples);
- let sum=0;for(const sample of samples)sum+=Math.abs((sample-128)/128);
- const gain=Number(sensitivity.value),raw=Math.min(1,(sum/samples.length)*gain*2.5);
- smoothVolume=raw>smoothVolume?smoothVolume*.4+raw*.6:smoothVolume*.78+raw*.22;
- const percent=Math.round(smoothVolume*100);bar.style.width=`${percent}%`;levelLabel.textContent=`${percent}%`;
- if(now-lastFaceTick>=1000/15){
-  lastFaceTick=now;
-  const frames=currentMouthFrames();if(!frames)return;
-  const value=smoothVolume<.04?0:smoothVolume;
-  const nextFrame=Math.min(frames.length-1,Math.floor(value*frames.length));
-  if(nextFrame!==mouthFrame){mouthFrame=nextFrame;renderFace()}
- }
-}
-function animationLoop(now){readAudio(now);requestAnimationFrame(animationLoop)}
-requestAnimationFrame(animationLoop);
-function audioReady(){
- if(!selectedMedia)return;setupAudio(selectedMedia);
- if(audioContext.state==='suspended')audioContext.resume();
- play.disabled=false;exportButton.disabled=!window.MediaRecorder||!canvas.captureStream||!supportedMp4Mime();
-}
-file.addEventListener('change',()=>{
- const selected=file.files&&file.files[0];if(!selected)return;
- if(objectUrl)URL.revokeObjectURL(objectUrl);audio.pause();video.pause();objectUrl=URL.createObjectURL(selected);
- const isVideo=selected.type.startsWith('video/')||/\.(mp4|webm|mov|m4v)$/i.test(selected.name);
- selectedMedia=isVideo?video:audio;audio.style.display=isVideo?'none':'block';video.style.display=isVideo?'block':'none';
- audio.removeAttribute('src');video.removeAttribute('src');selectedMedia.src=objectUrl;selectedMedia.load();
- filename.textContent=selected.name;play.textContent='Play & sync';play.disabled=false;
- exportButton.disabled=!window.MediaRecorder||!canvas.captureStream||!supportedMp4Mime();status.textContent='Media ready. Press Play & sync or export MP4.';
- smoothVolume=0;mouthFrame=0;renderFace();
-});
-for(const media of [audio,video]){
- media.addEventListener('play',()=>{if(media!==selectedMedia)return;audioReady();play.textContent=isExporting?'Recording…':'Pause';status.textContent=isExporting?'Recording generated video…':'Lip-sync playing.'});
- media.addEventListener('pause',()=>{if(media!==selectedMedia)return;play.textContent='Play & sync';if(!isExporting)status.textContent='Paused.'});
- media.addEventListener('ended',()=>{if(media!==selectedMedia)return;smoothVolume=0;mouthFrame=0;renderFace();bar.style.width='0%';levelLabel.textContent='0%';play.textContent='Play & sync';status.textContent='Finished.';if(isExporting&&recorder&&recorder.state==='recording')recorder.stop()});
-}
-play.addEventListener('click',async()=>{
- if(!selectedMedia)return;
- if(!selectedMedia.paused){selectedMedia.pause();return}
- setupAudio(selectedMedia);if(audioContext.state==='suspended')await audioContext.resume();
- try{await selectedMedia.play()}catch(error){status.textContent='Could not play this media format in the browser.';console.error(error)}
-});
-stop.addEventListener('click',()=>{
- if(selectedMedia){selectedMedia.pause();try{selectedMedia.currentTime=0}catch{}}
- if(isExporting){cancelExport=true;if(recorder&&recorder.state==='recording')recorder.stop()}
- smoothVolume=0;mouthFrame=0;renderFace();bar.style.width='0%';levelLabel.textContent='0%';status.textContent='Stopped.';play.textContent='Play & sync';
-});
-function setExportState(on){isExporting=on;if(exportDrawTimer){clearInterval(exportDrawTimer);exportDrawTimer=null}if(on)exportDrawTimer=setInterval(renderFace,1000/30);exportButton.disabled=on||!selectedMedia||!supportedMp4Mime();exportButton.textContent=on?'Rendering MP4…':'Export MP4';play.textContent=on?'Recording…':'Play & sync';stop.textContent=on?'Cancel export':'Stop'}
-exportButton.addEventListener('click',async()=>{
- const mime=supportedMp4Mime();
- if(!selectedMedia||!window.MediaRecorder||!canvas.captureStream)return;
- if(!mime){status.textContent='MP4 recording is not supported by this browser.';return}
- setupAudio(selectedMedia);if(audioContext.state==='suspended')await audioContext.resume();
- cancelExport=false;recordChunks=[];selectedMedia.pause();selectedMedia.currentTime=0;
- const videoStream=canvas.captureStream(30);
- const audioTrack=exportDestination.stream.getAudioTracks()[0];
- const combined=new MediaStream([...videoStream.getVideoTracks(),audioTrack]);
- try{
-  recorder=new MediaRecorder(combined,{mimeType:mime,videoBitsPerSecond:4000000});
-  recorder.ondataavailable=event=>{if(event.data&&event.data.size)recordChunks.push(event.data)};
-  recorder.onstop=()=>{
-   videoStream.getTracks().forEach(track=>track.stop());combined.getTracks().forEach(track=>{if(track!==audioTrack)track.stop()});setExportState(false);
-   if(cancelExport){recordChunks=[];status.textContent='Export canceled.';return}
-   const blob=new Blob(recordChunks,{type:recorder.mimeType||mime});if(!blob.size){status.textContent='The MP4 export was empty; try again.';return}
-   const downloadUrl=URL.createObjectURL(blob),link=document.createElement('a');link.href=downloadUrl;link.download='guest-lol-lipsync.mp4';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(downloadUrl),60000);
-   status.textContent='MP4 video downloaded.';recordChunks=[];
+(function () {
+  'use strict';
+
+  // ─── State ───────────────────────────────────────────────────────────────
+  const assets = {
+    baseFaces: {},
+    glowEyes: {},
+    talking0: {},
+    talking1: {},
+    monkey: null,
+    bolt: {
+      face: null,
+      eyes: [],
+      mouths: {},
+    },
+    addables: {},
   };
-  recorder.start(250);setExportState(true);status.textContent='Recording 2D face preview and source audio to MP4…';await selectedMedia.play();
- }catch(error){console.error(error);setExportState(false);status.textContent='Could not start video export in this browser.';if(recorder&&recorder.state==='recording')recorder.stop()}
-});
+
+  let mode = 'bolt';
+  let bgColor = 'transparent';
+  let currentMouthFrame = 0;
+  let currentEyeFrame = 0;
+  let isBlinking = false;
+  let blinkPhase = 0;
+  let nextBlinkTime = 0;
+  let audioCtx = null;
+  let analyser = null;
+  let micStream = null;
+  let audioSource = null;
+  let isRecording = false;
+  let mediaRecorder = null;
+  let recordedChunks = [];
+  let animId = null;
+
+  // ─── DOM refs ────────────────────────────────────────────────────────────
+  const canvas = document.getElementById('faceCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  const $ = (id) => document.getElementById(id);
+  const dropZone = $('dropZone');
+  const fileInput = $('fileInput');
+  const loadedCount = $('loadedCount');
+  const baseFaceSelect = $('baseFaceSelect');
+  const glowSelect = $('glowSelect');
+  const addablesList = $('addablesList');
+  const statusText = $('statusText');
+  const volMeter = $('volMeter');
+
+  // ─── Helpers ─────────────────────────────────────────────────────────────
+  function setStatus(msg, active = false) {
+    statusText.textContent = msg;
+    statusText.classList.toggle('active', active);
+  }
+
+  function loadImageFromBlob(blob) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Image load failed')); };
+      img.src = url;
+    });
+  }
+
+  function basename(path) {
+    return path.split('/').pop();
+  }
+
+  function normalizePath(path) {
+    return path.replace(/^gtag faces\/gtag faces\//, '').replace(/^gtag faces\//, '');
+  }
+
+  // ─── ZIP / File Loader ───────────────────────────────────────────────────
+  async function processFiles(fileList) {
+    const files = Array.from(fileList);
+    let count = 0;
+
+    for (const file of files) {
+      if (file.name.toLowerCase().endsWith('.zip')) {
+        count += await loadZip(file);
+      } else if (file.type === 'image/png' || file.name.toLowerCase().endsWith('.png')) {
+        const img = await loadImageFromBlob(file);
+        categorizeAsset(file.name, img);
+        count++;
+      }
+    }
+    refreshUI();
+    setStatus(`Loaded ${count} assets · Ready`, true);
+    if (!animId) startLoop();
+  }
+
+  async function loadZip(file) {
+    const zip = await JSZip.loadAsync(file);
+    let count = 0;
+    const entries = Object.keys(zip.files).filter(n =>
+      n.toLowerCase().endsWith('.png') &&
+      !n.includes('__MACOSX') &&
+      !n.includes('.DS_Store')
+    );
+
+    for (const path of entries) {
+      const rel = normalizePath(path);
+      const blob = await zip.files[path].async('blob');
+      const img = await loadImageFromBlob(blob);
+      categorizeAsset(rel, img);
+      count++;
+    }
+    return count;
+  }
+
+  function categorizeAsset(path, img) {
+    const name = basename(path);
+    const lower = path.toLowerCase();
+
+    if (lower.includes('bolttalking')) {
+      if (name === 'face.png') assets.bolt.face = img;
+      else if (/^eye(\d)\.png$/i.test(name)) {
+        const i = parseInt(RegExp.$1, 10);
+        assets.bolt.eyes[i] = img;
+      } else if (name === 'silent.png') assets.bolt.mouths.silent = img;
+      else if (/^mouth(\d)\.png$/i.test(name)) {
+        assets.bolt.mouths['mouth' + RegExp.$1] = img;
+      }
+      return;
+    }
+
+    if (lower.includes('glowing eyes') || lower.includes('glowingeyes')) {
+      assets.glowEyes[name.replace('.png', '')] = img;
+      return;
+    }
+
+    if (lower.includes('gorilla tag talking faces') || lower.includes('talking faces')) {
+      if (name === 'monkey.png') {
+        assets.monkey = img;
+      } else if (/^(\d+)\.png$/.test(name)) {
+        assets.talking0[parseInt(RegExp.$1, 10)] = img;
+      } else if (/^(\d+\.\d+)\.png$/.test(name)) {
+        assets.talking1[RegExp.$1] = img;
+      }
+      return;
+    }
+
+    if (lower.includes('addables') || lower.includes('spreadsheets')) {
+      assets.addables[name.replace('.png', '')] = img;
+      return;
+    }
+
+    if (lower.includes('gorillatagfaces') || lower.includes('gorilla tag faces')) {
+      if (/glowy\s*eyes/i.test(name)) {
+        assets.glowEyes[name.replace('.png', '')] = img;
+      } else {
+        assets.baseFaces[name.replace('.png', '')] = img;
+      }
+      return;
+    }
+
+    assets.baseFaces[name.replace('.png', '')] = img;
+  }
+
+  function refreshUI() {
+    const prevBase = baseFaceSelect.value;
+    baseFaceSelect.innerHTML = '<option value="">— select base —</option>';
+    const baseNames = Object.keys(assets.baseFaces).sort();
+    if (assets.bolt.face) {
+      const opt = document.createElement('option');
+      opt.value = '__bolt_face__';
+      opt.textContent = 'BoltTalking/face.png';
+      baseFaceSelect.appendChild(opt);
+    }
+    for (const n of baseNames) {
+      const opt = document.createElement('option');
+      opt.value = n;
+      opt.textContent = n;
+      baseFaceSelect.appendChild(opt);
+    }
+    if (prevBase && [...baseFaceSelect.options].some(o => o.value === prevBase)) {
+      baseFaceSelect.value = prevBase;
+    } else if (assets.bolt.face) {
+      baseFaceSelect.value = '__bolt_face__';
+    } else if (baseNames.length) {
+      baseFaceSelect.value = baseNames[0];
+    }
+
+    const prevGlow = glowSelect.value;
+    glowSelect.innerHTML = '<option value="">None</option>';
+    for (const n of Object.keys(assets.glowEyes).sort()) {
+      const opt = document.createElement('option');
+      opt.value = n;
+      opt.textContent = n;
+      glowSelect.appendChild(opt);
+    }
+    if (prevGlow) glowSelect.value = prevGlow;
+
+    addablesList.innerHTML = '';
+    for (const n of Object.keys(assets.addables).sort()) {
+      const label = document.createElement('label');
+      label.className = 'checkbox-item';
+      label.innerHTML = `<input type="checkbox" data-addable="${n}"> ${n}`;
+      addablesList.appendChild(label);
+    }
+
+    const total =
+      Object.keys(assets.baseFaces).length +
+      Object.keys(assets.glowEyes).length +
+      Object.keys(assets.talking0).length +
+      Object.keys(assets.talking1).length +
+      Object.keys(assets.addables).length +
+      (assets.bolt.face ? 1 : 0) +
+      assets.bolt.eyes.filter(Boolean).length +
+      Object.keys(assets.bolt.mouths).length +
+      (assets.monkey ? 1 : 0);
+
+    loadedCount.textContent = `${total} assets loaded`;
+  }
+
+  // ─── Drop / File UI ──────────────────────────────────────────────────────
+  dropZone.addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files.length) processFiles(fileInput.files);
+  });
+  dropZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropZone.classList.add('dragover');
+  });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) processFiles(e.dataTransfer.files);
+  });
+
+  // ─── Mode Tabs ───────────────────────────────────────────────────────────
+  document.getElementById('modeTabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-mode]');
+    if (!btn) return;
+    mode = btn.dataset.mode;
+    document.querySelectorAll('#modeTabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    $('infoMode').textContent = btn.textContent;
+    $('mouthOffsetPanel').style.display = mode === 'bolt' ? '' : 'none';
+  });
+
+  // ─── Background Swatches ─────────────────────────────────────────────────
+  document.getElementById('bgSwatches').addEventListener('click', (e) => {
+    const sw = e.target.closest('.bg-swatch');
+    if (!sw) return;
+    document.querySelectorAll('.bg-swatch').forEach(s => s.classList.remove('active'));
+    sw.classList.add('active');
+    bgColor = sw.dataset.bg;
+  });
+
+  // ─── Sliders ─────────────────────────────────────────────────────────────
+  const sensitivity = $('sensitivity');
+  const noiseGate = $('noiseGate');
+  const manualMouth = $('manualMouth');
+  const blinkInterval = $('blinkInterval');
+  const autoBlink = $('autoBlink');
+
+  sensitivity.addEventListener('input', () => { $('sensVal').textContent = (+sensitivity.value).toFixed(1); });
+  noiseGate.addEventListener('input', () => { $('gateVal').textContent = (+noiseGate.value).toFixed(3); });
+  manualMouth.addEventListener('input', () => {
+    const v = +manualMouth.value;
+    $('mouthVal').textContent = v < 0 ? 'Auto' : v;
+  });
+  blinkInterval.addEventListener('input', () => {
+    $('blinkVal').textContent = (+blinkInterval.value).toFixed(1) + 's';
+  });
+
+  // ─── Audio ───────────────────────────────────────────────────────────────
+  async function startMic() {
+    stopAudio();
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      audioSource = audioCtx.createMediaStreamSource(micStream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.4;
+      audioSource.connect(analyser);
+      $('btnMic').classList.add('primary');
+      $('btnStopAudio').disabled = false;
+      setStatus('Microphone active · Speak to lip-sync', true);
+    } catch (err) {
+      setStatus('Mic error: ' + err.message);
+      console.error(err);
+    }
+  }
+
+  function stopAudio() {
+    if (micStream) {
+      micStream.getTracks().forEach(t => t.stop());
+      micStream = null;
+    }
+    if (audioSource) { try { audioSource.disconnect(); } catch (_) {} audioSource = null; }
+    if (audioCtx && audioCtx.state !== 'closed') { try { audioCtx.close(); } catch (_) {} }
+    audioCtx = null;
+    analyser = null;
+    $('btnMic').classList.remove('primary');
+    $('btnStopAudio').disabled = true;
+    const audioEl = $('audioEl');
+    audioEl.pause();
+    audioEl.style.display = 'none';
+    volMeter.style.width = '0%';
+  }
+
+  $('btnMic').addEventListener('click', startMic);
+  $('btnStopAudio').addEventListener('click', stopAudio);
+
+  $('audioFile').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    stopAudio();
+    const audioEl = $('audioEl');
+    audioEl.src = URL.createObjectURL(file);
+    audioEl.style.display = 'block';
+    audioEl.play();
+
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    audioSource = audioCtx.createMediaElementSource(audioEl);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 256;
+    analyser.smoothingTimeConstant = 0.4;
+    audioSource.connect(analyser);
+    analyser.connect(audioCtx.destination);
+    $('btnStopAudio').disabled = false;
+    setStatus('Playing audio file · Lip-sync active', true);
+  });
+
+  function getRMS() {
+    if (!analyser) return 0;
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteTimeDomainData(data);
+    let sum = 0;
+    for (let i = 0; i < data.length; i++) {
+      const v = (data[i] - 128) / 128;
+      sum += v * v;
+    }
+    return Math.sqrt(sum / data.length);
+  }
+
+  // ─── Blinking ────────────────────────────────────────────────────────────
+  function triggerBlink() {
+    if (isBlinking) return;
+    isBlinking = true;
+    blinkPhase = 0;
+  }
+
+  $('btnBlink').addEventListener('click', triggerBlink);
+
+  function updateBlink(now) {
+    if (mode !== 'bolt') {
+      currentEyeFrame = 0;
+      return;
+    }
+    if (isBlinking) {
+      blinkPhase += 0.12;
+      if (blinkPhase < 1) {
+        currentEyeFrame = Math.min(4, Math.floor(blinkPhase * 5));
+      } else if (blinkPhase < 2) {
+        currentEyeFrame = Math.min(4, Math.floor((2 - blinkPhase) * 5));
+      } else {
+        isBlinking = false;
+        currentEyeFrame = 0;
+        nextBlinkTime = now + (+blinkInterval.value) * 1000 * (0.7 + Math.random() * 0.6);
+      }
+    } else if (autoBlink.checked && now >= nextBlinkTime) {
+      triggerBlink();
+    }
+  }
+
+  // ─── Mouth Frame from Volume ─────────────────────────────────────────────
+  function updateMouth(rms) {
+    const manual = +manualMouth.value;
+    if (manual >= 0) {
+      currentMouthFrame = manual;
+      return;
+    }
+    const sens = +sensitivity.value;
+    const gate = +noiseGate.value;
+    const level = Math.max(0, rms * sens - gate);
+    if (level < 0.01) {
+      currentMouthFrame = 0;
+    } else {
+      currentMouthFrame = Math.min(10, Math.ceil(level * 12));
+    }
+  }
+
+  // ─── Drawing ─────────────────────────────────────────────────────────────
+  function draw() {
+    const res = +$('resSelect').value;
+    if (canvas.width !== res) {
+      canvas.width = res;
+      canvas.height = res;
+      ctx.imageSmoothingEnabled = false;
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (bgColor !== 'transparent') {
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
+    const drawImg = (img, ox = 0, oy = 0) => {
+      if (!img || !img.complete) return;
+      ctx.drawImage(img, ox, oy, canvas.width, canvas.height);
+    };
+
+    let baseImg = null;
+    if (mode === 'bolt') {
+      baseImg = assets.bolt.face;
+      if (!baseImg) {
+        const v = baseFaceSelect.value;
+        if (v === '__bolt_face__') baseImg = assets.bolt.face;
+        else if (v) baseImg = assets.baseFaces[v];
+      }
+    } else if (mode === 'static') {
+      const v = baseFaceSelect.value;
+      if (v === '__bolt_face__') baseImg = assets.bolt.face;
+      else if (v) baseImg = assets.baseFaces[v];
+    } else if (mode === 'seq0') {
+      if (currentMouthFrame === 0 && assets.monkey) {
+        baseImg = assets.monkey;
+      } else {
+        baseImg = assets.talking0[currentMouthFrame] || assets.monkey || assets.talking0[0];
+      }
+    } else if (mode === 'seq1') {
+      if (currentMouthFrame === 0 && assets.monkey) {
+        baseImg = assets.monkey;
+      } else {
+        const key = currentMouthFrame === 0 ? '1.0' : (currentMouthFrame + '.0');
+        baseImg = assets.talking1[key] || assets.monkey || assets.talking1['1.0'];
+      }
+    }
+    if (!baseImg) {
+      const v = baseFaceSelect.value;
+      if (v === '__bolt_face__') baseImg = assets.bolt.face;
+      else if (v) baseImg = assets.baseFaces[v];
+    }
+    drawImg(baseImg);
+
+    if (mode === 'bolt' && assets.bolt.eyes[currentEyeFrame]) {
+      drawImg(assets.bolt.eyes[currentEyeFrame]);
+    }
+
+    if (mode === 'bolt') {
+      const mx = +$('mouthX').value || 0;
+      const my = +$('mouthY').value || 0;
+      let mouthImg = null;
+      if (currentMouthFrame === 0) {
+        mouthImg = assets.bolt.mouths.silent;
+      } else {
+        mouthImg = assets.bolt.mouths['mouth' + (currentMouthFrame - 1)] ||
+                   assets.bolt.mouths['mouth' + Math.min(9, currentMouthFrame - 1)];
+      }
+      if (mouthImg) {
+        const scale = canvas.width / (mouthImg.naturalWidth || 256);
+        ctx.drawImage(mouthImg, mx * scale, my * scale, canvas.width, canvas.height);
+      }
+    }
+
+    const glowKey = glowSelect.value;
+    if (glowKey && assets.glowEyes[glowKey]) {
+      drawImg(assets.glowEyes[glowKey]);
+    }
+
+    const ax = +$('addableX').value || 0;
+    const ay = +$('addableY').value || 0;
+    document.querySelectorAll('#addablesList input:checked').forEach((cb) => {
+      const img = assets.addables[cb.dataset.addable];
+      if (img) {
+        const scale = canvas.width / (img.naturalWidth || 256);
+        ctx.drawImage(img, ax * scale, ay * scale, canvas.width, canvas.height);
+      }
+    });
+
+    $('infoMouth').textContent =
+      mode === 'bolt'
+        ? (currentMouthFrame === 0 ? 'silent' : 'mouth' + (currentMouthFrame - 1))
+        : (currentMouthFrame === 0 ? 'idle' : String(currentMouthFrame));
+    $('infoEye').textContent = mode === 'bolt' ? 'eye' + currentEyeFrame : '—';
+  }
+
+  // ─── Main Loop ───────────────────────────────────────────────────────────
+  function startLoop() {
+    nextBlinkTime = performance.now() + (+blinkInterval.value) * 1000;
+    function frame(now) {
+      const rms = getRMS();
+      volMeter.style.width = Math.min(100, rms * 400) + '%';
+      $('infoVol').textContent = rms.toFixed(3);
+
+      updateMouth(rms);
+      updateBlink(now);
+      draw();
+
+      animId = requestAnimationFrame(frame);
+    }
+    animId = requestAnimationFrame(frame);
+  }
+
+  // ─── Export ──────────────────────────────────────────────────────────────
+  $('btnDownload').addEventListener('click', () => {
+    canvas.toBlob((blob) => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `gorilla-face-${Date.now()}.png`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }, 'image/png');
+  });
+
+  $('btnRecord').addEventListener('click', () => {
+    if (isRecording) {
+      mediaRecorder.stop();
+      return;
+    }
+    recordedChunks = [];
+    const stream = canvas.captureStream(30);
+    const mime = MediaRecorder.isTypeSupported('video/mp4')
+      ? 'video/mp4'
+      : MediaRecorder.isTypeSupported('video/webm;codecs=vp9')
+        ? 'video/webm;codecs=vp9'
+        : 'video/webm';
+    mediaRecorder = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4000000 });
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data.size > 0) recordedChunks.push(e.data);
+    };
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(recordedChunks, { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `gorilla-face-${Date.now()}.${mime.includes('mp4') ? 'mp4' : 'webm'}`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      isRecording = false;
+      $('btnRecord').textContent = '⏺ Record Video';
+      $('btnRecord').classList.remove('danger');
+      setStatus('Recording saved', true);
+    };
+    mediaRecorder.start(100);
+    isRecording = true;
+    $('btnRecord').textContent = '⏹ Stop Recording';
+    $('btnRecord').classList.add('danger');
+    setStatus('Recording…', true);
+  });
+
+  $('resSelect').addEventListener('change', () => draw());
+
+  // ─── Auto-load from repo assets/supplied (GitHub Pages) ──────────────────
+  async function tryAutoLoadSupplied() {
+    const base = 'assets/supplied/';
+    const manifest = [
+      'BoltTalking/face.png',
+      'BoltTalking/eye0.png', 'BoltTalking/eye1.png', 'BoltTalking/eye2.png',
+      'BoltTalking/eye3.png', 'BoltTalking/eye4.png',
+      'BoltTalking/silent.png',
+      'BoltTalking/mouth0.png', 'BoltTalking/mouth1.png', 'BoltTalking/mouth2.png',
+      'BoltTalking/mouth3.png', 'BoltTalking/mouth4.png', 'BoltTalking/mouth5.png',
+      'BoltTalking/mouth6.png', 'BoltTalking/mouth7.png', 'BoltTalking/mouth8.png',
+      'BoltTalking/mouth9.png',
+      'Glowing eyes/bluegloweyes.png', 'Glowing eyes/greengloweyes.png',
+      'Glowing eyes/orangegloweyes.png', 'Glowing eyes/purplegloweyes.png',
+      'Glowing eyes/redgloweyes.png', 'Glowing eyes/tealgloweyes.png',
+      'Glowing eyes/whitegloweyes.png', 'Glowing eyes/yellowgloweyes.png',
+      'Gorilla tag talking faces/monkey.png',
+      'Gorilla tag talking faces/0.png', 'Gorilla tag talking faces/1.png',
+      'Gorilla tag talking faces/2.png', 'Gorilla tag talking faces/3.png',
+      'Gorilla tag talking faces/4.png', 'Gorilla tag talking faces/5.png',
+      'Gorilla tag talking faces/6.png', 'Gorilla tag talking faces/7.png',
+      'Gorilla tag talking faces/8.png', 'Gorilla tag talking faces/9.png',
+      'Gorilla tag talking faces/10.png',
+      'Gorilla tag talking faces/1.0.png', 'Gorilla tag talking faces/2.0.png',
+      'Gorilla tag talking faces/3.0.png', 'Gorilla tag talking faces/4.0.png',
+      'Gorilla tag talking faces/5.0.png', 'Gorilla tag talking faces/6.0.png',
+      'Gorilla tag talking faces/7.0.png', 'Gorilla tag talking faces/8.0.png',
+      'Gorilla tag talking faces/9.0.png', 'Gorilla tag talking faces/10.0.png',
+      'GorillaTagFaces/DefaultGorillaFace.png', 'GorillaTagFaces/gorillafaceHIGHERQUALITY.png',
+      'GorillaTagFaces/EmoFace.png', 'GorillaTagFaces/FACEPAINT (2).png',
+      'GorillaTagFaces/FacePaint.png', 'GorillaTagFaces/SunburntFace.png',
+      'GorillaTagFaces/SunscreenEater.png', 'GorillaTagFaces/Braces.png',
+      'GorillaTagFaces/cutie.png', 'GorillaTagFaces/shiny_yes.png',
+      'GorillaTagFaces/Bolt.png',
+      'GorillaTagFaces/Glowy Eyes Blue.png', 'GorillaTagFaces/Glowy Eyes Green.png',
+      'GorillaTagFaces/Glowy Eyes Orange.png', 'GorillaTagFaces/Glowy Eyes Purple.png',
+      'GorillaTagFaces/Glowy Eyes Red.png', 'GorillaTagFaces/Glowy Eyes Teal.png',
+      'GorillaTagFaces/Glowy Eyes White.png', 'GorillaTagFaces/Glowy Eyes Yellow.png',
+      'addables/spreadsheets/chatter.png', 'addables/spreadsheets/madswear.png',
+      'addables/spreadsheets/drop.png', 'addables/spreadsheets/anger.png',
+      'addables/spreadsheets/glasses.png',
+    ];
+
+    setStatus('Loading built-in assets…');
+    let count = 0;
+    await Promise.all(manifest.map(async (rel) => {
+      try {
+        const resp = await fetch(base + rel);
+        if (!resp.ok) return;
+        const blob = await resp.blob();
+        const img = await loadImageFromBlob(blob);
+        categorizeAsset(rel, img);
+        count++;
+      } catch (_) { }
+    }));
+
+    if (count > 0) {
+      refreshUI();
+      setStatus(`Loaded ${count} built-in assets · Ready`, true);
+      if (!animId) startLoop();
+    } else {
+      setStatus('Drop guestfacez.zip or individual PNGs to begin');
+    }
+  }
+
+  draw();
+  tryAutoLoadSupplied();
+})();
 </script>
 </body>
 </html>
